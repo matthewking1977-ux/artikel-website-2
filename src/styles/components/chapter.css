@@ -1,0 +1,90 @@
+/* Chapter mark and chapter word (docs/03 §6) */
+.chapter-mark {
+  color: var(--accent-text);
+}
+.chapter-word {
+  display: grid;
+  gap: 24px 48px;
+  align-items: end;
+  padding-top: clamp(64px, 10vh, 140px);
+}
+.chapter-word__word {
+  margin-left: -0.04em;
+}
+.chapter-word__meta {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 0.6em;
+}
+.chapter-word__services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  color: var(--muted);
+}
+.chapter-word__services li:not(:last-child)::after {
+  content: '·';
+  padding-inline: 10px;
+}
+@media (min-width: 1024px) {
+  .chapter-word {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* Hour chips: a radio group; the active one gets a copper underline and the sun glyph */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-height: 40px;
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--muted);
+  transition: color var(--dur-1);
+}
+.chip .sun {
+  width: 0;
+  height: 12px;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity var(--dur-1),
+    transform var(--dur-1) var(--ease-out);
+}
+.chip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 1px;
+  background: var(--ak-copper);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-1) var(--ease-snap);
+}
+.chip:hover {
+  color: var(--fg);
+}
+.chip[aria-checked='true'] {
+  color: var(--fg);
+}
+.chip[aria-checked='true'] .sun {
+  width: 18px;
+  opacity: 1;
+  transform: none;
+  color: var(--ak-copper);
+}
+.chip[aria-checked='true'] {
+  gap: 8px;
+}
+.chip[aria-checked='true']::after {
+  transform: scaleX(1);
+}

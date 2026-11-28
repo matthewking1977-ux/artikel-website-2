@@ -1,0 +1,262 @@
+import { copy } from './copy';
+import { arrow, chapterMark, chapterWord, frame, hourChips, hours, regCard } from './components';
+import { em, esc, picture, refKey, imageSrc } from './util';
+import { programmeCard, archiveList, saidOfUs, voiceSection, featuredExhibition } from './shared-sections';
+import microtext from '../../content/stay-microtext.json';
+import { placeholderPrint } from './placeholder-print';
+
+function hero(): string {
+  return `<section class="hero" id="top" data-theme="dark" aria-labelledby="hero-title">
+<div class="hero__media">
+${picture('story/story-01-eye-face', {
+  alt: '',
+  priority: true,
+  className: 'hero__img',
+  position: '38.5% 42%',
+})}
+<div class="vignette" aria-hidden="true"></div>
+</div>
+<div class="hero__content wrap">
+<h1 class="hero__tagline t-display" id="hero-title">${em(copy.hero.tagline)}</h1>
+<p class="hero__statement t-lead">${esc(copy.hero.statement)}</p>
+</div>
+<a class="hero__scroll label" href="#story"><span>${esc(copy.hero.scroll)}</span><span class="hero__scroll-line" aria-hidden="true"></span></a>
+</section>`;
+}
+
+/** Crop per focal length (docs/04 §1): the visible share of the frame, as an area. */
+const CROP: Record<string, number> = { '135 mm': 0.18, '85 mm': 0.3, '50 mm': 0.52, '24 mm': 1 };
+
+function story(): string {
+  const scene = 'image/image-01-dawn';
+  const stops = copy.story.stops
+    .map((s, i) => {
+      const scale = (1 / Math.sqrt(CROP[s.focal])).toFixed(3);
+      return `<li class="stop" data-ak-focal="${parseInt(s.focal)}" data-ak-focus="${s.focus}">
+<figure>
+<div class="stop__frame" style="--crop:${scale}" data-focus="${s.focus}">
+${picture(scene, { alt: '', sizes: '(min-width: 768px) 45vw, 100vw', className: 'stop__img' })}
+<span class="stop__readout label tnum" aria-hidden="true">${esc(s.focal)}&nbsp;&nbsp;${esc(s.aperture)}</span>
+</div>
+<figcaption><span class="label stop__n">${esc(s.focal)} · ${esc(s.aperture)}</span><span class="stop__line">${esc(s.line)}</span></figcaption>
+</figure>
+</li>`.replace('<li class="stop"', `<li class="stop" style="--i:${i}"`);
+    })
+    .join('');
+  return `<section class="chapter chapter--story" id="story" data-ak-module="story" data-theme="dark" aria-labelledby="story-title">
+<div class="story__dark">
+<div class="wrap">${chapterMark(copy.story.mark)}</div>
+<p class="story__dark-line t-display">${esc(copy.story.dark)}</p>
+</div>
+<div class="wrap story__body">
+<ol class="story__stops" data-ak-scene="${imageSrc(scene, 2560)}">${stops}</ol>
+${chapterWord('story', copy.story.word, copy.story.def, copy.story.services)}
+</div>
+</section>`;
+}
+
+function image(): string {
+  const frames = hours
+    .map((h) => {
+      const c = copy.image.hours[h.id];
+      return `<li class="frame" data-ak-hour="${h.id}" data-ak-light-dir="${h.image.lightDir}" data-ak-readout="${esc(
+        h.image.readout,
+      )}" data-ak-time="${c.time}"${h.id === 'dawn' ? ' data-active' : ''}>
+<figure>
+<div class="frame__media">${picture(refKey(h.image.src), {
+        alt: '',
+        sizes: '(min-width: 1024px) 90vw, 100vw',
+        className: 'frame__img',
+      })}</div>
+<figcaption class="frame__caption">
+<p class="frame__time label tnum"><span class="frame__hour">${esc(h.label)}</span> · ${c.time}</p>
+<p class="frame__line t-h2">${em(c.line)}</p>
+<p class="frame__readout label tnum">${esc(h.image.readout)}</p>
+</figcaption>
+</figure>
+</li>`;
+    })
+    .join('');
+  return `<section class="chapter chapter--image" id="image" data-ak-module="image" data-theme="dark" aria-labelledby="image-title">
+<div class="wrap">
+<header class="chapter__head">${chapterMark(copy.image.mark)}${hourChips('image', 'Hour of the day')}</header>
+<ol class="frames" data-ak-hour-panels>${frames}</ol>
+${chapterWord('image', copy.image.word, copy.image.def, copy.image.services)}
+</div>
+</section>`;
+}
+
+function sound(): string {
+  const plates = hours
+    .map(
+      (h) =>
+        `<img class="plate__img" src="/assets/gen/plates/plate-${h.id}.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async" data-ak-hour="${h.id}" data-ak-plate-mode="${h.sound.plateMode.join(
+          ',',
+        )}"${h.id === 'dawn' ? ' data-active' : ''}>`,
+    )
+    .join('');
+  const tracks = hours
+    .map(
+      (
+        h,
+      ) => `<li><button type="button" class="track" role="radio" data-ak-hour="${h.id}" data-ak-audio="${h.sound.audio}" aria-checked="${
+        h.id === 'dawn'
+      }" tabindex="${h.id === 'dawn' ? 0 : -1}">
+<span class="track__hour label">${esc(h.label)}</span>
+<span class="track__title">${esc(h.sound.title)}</span>
+<span class="track__mood">${esc(h.sound.mood)}</span>
+<span class="track__spectrum" aria-hidden="true">${'<i></i>'.repeat(24)}</span>
+</button></li>`,
+    )
+    .join('');
+  return `<section class="chapter chapter--sound" id="sound" data-ak-module="sound" data-theme="dark" aria-labelledby="sound-title">
+<div class="wrap sound__grid">
+<div class="sound__plate">
+<div class="plate" aria-hidden="true">${plates}<div class="plate__light"></div></div>
+</div>
+<div class="sound__side">
+${chapterMark(copy.sound.mark)}
+<h2 class="t-mega sound__word" id="sound-title">${esc(copy.sound.word)}</h2>
+<p class="t-lead"><em>${esc(copy.sound.def)}</em></p>
+<ul class="chapter-word__services label" aria-label="Services">${copy.sound.services.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+<div class="sound__switch">
+<button type="button" class="dial js-only" data-ak-sound-toggle aria-pressed="false" aria-label="Sound">
+<span class="dial__knob" aria-hidden="true"><span class="dial__mark"></span></span>
+<span class="dial__label label" aria-hidden="true" data-on="${esc(copy.sound.on)}" data-off="${esc(copy.sound.off)}">${esc(
+    copy.sound.off,
+  )}</span>
+</button>
+<p class="sound__hint">${esc(copy.sound.hint)}</p>
+</div>
+<ol class="tracks" role="radiogroup" aria-label="Six tracks, one per hour" data-ak-hour-select="sound">${tracks}</ol>
+</div>
+</div>
+</section>`;
+}
+
+function stay(): string {
+  const textures = hours
+    .map(
+      (h) =>
+        `<div class="stay__texture" data-ak-hour="${h.id}" data-ak-print-color="${h.stay.printColor}" data-ak-print-opacity="${
+          h.stay.printOpacity
+        }"${h.id === 'dawn' ? ' data-active' : ''}>${picture(refKey(h.stay.texture), {
+          alt: '',
+          sizes: '100vw',
+          className: 'stay__texture-img',
+        })}</div>`,
+    )
+    .join('');
+  const lines = hours
+    .map(
+      (h) =>
+        `<li class="stay__line" data-ak-hour="${h.id}"${h.id === 'dawn' ? ' data-active' : ''}><span class="label">${esc(
+          h.label,
+        )}</span><span class="stay__line-text t-h3">${esc(h.stay.line)}</span></li>`,
+    )
+    .join('');
+  const micro = hours
+    .map((h) => (microtext.lines as Record<string, string[]>)[h.id].map((l) => `<li>${esc(l)}</li>`).join(''))
+    .join('');
+  return `<section class="chapter chapter--stay" id="stay" data-ak-module="stay" data-theme="dark" aria-labelledby="stay-title">
+<div class="stay__textures" aria-hidden="true">${textures}<div class="vignette"></div></div>
+<div class="stay__stage wrap">
+<div class="stay__top">${chapterMark(copy.stay.mark)}<p class="stay__hero t-display">${esc(copy.stay.hero)}</p></div>
+<div class="stay__print" data-ak-print-root data-ak-cursor="loupe" tabindex="0" role="img" aria-label="${esc(copy.stay.aria)}">
+${placeholderPrint()}
+</div>
+<ul class="sr-only" aria-label="The words on the fingerprint">${micro}</ul>
+<div class="stay__bottom">
+<div class="stay__hours">
+${hourChips('stay', 'Hour of the day')}
+<ul class="stay__lines" data-ak-hour-panels>${lines}</ul>
+</div>
+<p class="stay__instruction label"><span class="only-fine">${esc(copy.stay.instructionDesktop)}</span><span class="only-coarse">${esc(
+    copy.stay.instructionMobile,
+  )}</span></p>
+</div>
+</div>
+<div class="wrap stay__close">
+${chapterWord('stay', copy.stay.word, copy.stay.def, copy.stay.services, `<p class="stay__close-line">${esc(copy.stay.close)}</p>`)}
+</div>
+</section>`;
+}
+
+function checkin(): string {
+  return `<section class="checkin" id="checkin" data-ak-module="checkin" data-theme="dark" aria-labelledby="checkin-title" tabindex="-1">
+<div class="checkin__doors" aria-hidden="true">
+<div class="checkin__light"></div>
+<div class="door door--l"><span class="door__glass"></span><span class="door__handle"></span></div>
+<div class="door door--r"><span class="door__glass"></span><span class="door__handle"></span></div>
+</div>
+<div class="wrap checkin__inner">
+<header class="checkin__head">
+<h2 class="t-display" id="checkin-title">${esc(copy.checkin.title)}</h2>
+<p class="t-lead">${esc(copy.checkin.intro)}</p>
+</header>
+${regCard('checkin')}
+</div>
+</section>`;
+}
+
+function practice(): string {
+  const items = [
+    ['story', copy.story],
+    ['image', copy.image],
+    ['sound', copy.sound],
+    ['stay', copy.stay],
+  ] as const;
+  return `<section class="practice section" id="practice" data-theme="bone" aria-labelledby="practice-title">
+<div class="wrap">
+<h2 class="t-h2 practice__title" id="practice-title">${esc(copy.practice.title)}</h2>
+<ol class="practice__grid">${items
+    .map(
+      ([id, c], i) => `<li class="practice__item">
+<a class="practice__head" href="#${id}"><span class="label practice__n">0${i + 1}</span><span class="t-h2 practice__name">${esc(
+        c.word,
+      )}</span>${arrow()}</a>
+<p class="practice__def"><em>${esc(c.def)}</em></p>
+<ul class="practice__services">${c.services.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+</li>`,
+    )
+    .join('')}</ol>
+<div class="practice__foot">
+<p class="t-lead practice__statement">${esc(copy.hero.statement)}</p>
+<p class="label practice__market">${esc(copy.practice.market)}</p>
+</div>
+</div>
+</section>`;
+}
+
+function programme(): string {
+  const ex = featuredExhibition();
+  return `<section class="programme section" id="programme" data-theme="racing" style="--ak-accent:${esc(
+    ex.accent ?? '#6E2B2B',
+  )}" aria-labelledby="programme-title">
+<div class="wrap programme__grid">
+<div class="programme__intro">
+<p class="label label--accent">${esc(copy.prog.label)}</p>
+<h2 class="t-h2" id="programme-title">${esc(copy.prog.title)}</h2>
+<p class="programme__body">${esc(copy.prog.body)}</p>
+${archiveList()}
+</div>
+${programmeCard(ex)}
+</div>
+</section>`;
+}
+
+export function renderHome(): string {
+  const main = [
+    hero(),
+    story(),
+    image(),
+    sound(),
+    stay(),
+    checkin(),
+    practice(),
+    programme(),
+    voiceSection(),
+    saidOfUs('home'),
+  ].join('\n');
+  return frame('home', main);
+}

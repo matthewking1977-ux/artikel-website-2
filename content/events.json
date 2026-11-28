@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Book and print signing",
+    "exhibition": "as-told-by-pattie-boyd",
+    "order": 1,
+    "date-label": "Thursday 11 March · 14:00",
+    "starts-at": "2027-03-11T14:00:00+04:00",
+    "description": "Meet Pattie and have your copy of her book, or a portrait print, signed in person.",
+    "image": "[TBC]",
+    "cta-type": "Platinumlist",
+    "cta-label": "Book on Platinumlist →",
+    "cta-url": "[TBC]"
+  },
+  {
+    "name": "The exhibition opens",
+    "exhibition": "as-told-by-pattie-boyd",
+    "order": 2,
+    "date-label": "Thursday 11 March · Evening",
+    "starts-at": "2027-03-11T19:00:00+04:00",
+    "description": "The official opening and reception, followed by a charity auction of five prints. By invitation.",
+    "image": "[TBC]",
+    "cta-type": "RSVP",
+    "cta-label": "RSVP with your code →",
+    "cta-url": "[TBC]",
+    "_flag": "How codes are redeemed: Q6"
+  },
+  {
+    "name": "An Evening with Pattie Boyd",
+    "exhibition": "as-told-by-pattie-boyd",
+    "order": 3,
+    "date-label": "Friday 12 March · 19:00",
+    "starts-at": "2027-03-12T19:00:00+04:00",
+    "description": "An intimate night in The H Pool Garden, in the spirit of an old jazz club. 220 guests.",
+    "image": "[TBC]",
+    "cta-type": "Platinumlist",
+    "cta-label": "Book on Platinumlist →",
+    "cta-url": "[TBC]"
+  },
+  {
+    "name": "Brunch with Pattie Boyd",
+    "exhibition": "as-told-by-pattie-boyd",
+    "order": 4,
+    "date-label": "Saturday 13 March · 13:00",
+    "starts-at": "2027-03-13T13:00:00+04:00",
+    "description": "A long weekend brunch at InterContinental Residences Business Bay. 150 guests.",
+    "image": "[TBC]",
+    "cta-type": "Hotel",
+    "cta-label": "Book with the hotel →",
+    "cta-url": "[TBC]",
+    "_flag": "Venue differs from earlier documents (Kimpton): Q5"
+  }
+]

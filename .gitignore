@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.log
+.vercel
+
+# Client and brand reference PDFs live in the project files, not in git
+reference/client/*.pdf
+brand/guidelines/*.pdf

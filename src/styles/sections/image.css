@@ -1,0 +1,147 @@
+/* 02 Image, static layout (docs/04 §2 reduced motion): 2×3 grid with captions; the hour chips
+   bring one frame up into a large view. Phase 2 adds the pinned viewfinder on top. */
+.chapter--image,
+.chapter--sound {
+  padding-block: var(--section-pad);
+}
+.chapter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+.frames {
+  display: grid;
+  gap: 40px var(--gutter);
+}
+@media (min-width: 768px) {
+  .frames {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .frames {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.frame__media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #111;
+}
+.frame__media picture,
+.frame__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.frame__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--vignette);
+}
+.frame__caption {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+}
+.frame__time {
+  color: var(--accent-text);
+}
+.frame__line {
+  font-size: var(--t-h3);
+}
+.frame__readout {
+  color: var(--muted);
+}
+
+/* With JS: the active hour becomes a large view at the top, the rest a contact strip */
+.js .frames {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 40px var(--gutter);
+}
+.js .frame:not([data-active]) {
+  cursor: pointer;
+}
+.js .frame:not([data-active]) .frame__caption {
+  gap: 2px;
+  padding-top: 10px;
+}
+.js .frame:not([data-active]) .frame__line,
+.js .frame:not([data-active]) .frame__readout {
+  display: none;
+}
+.js .frame:not([data-active]) .frame__media {
+  opacity: 0.72;
+  transition: opacity var(--dur-1);
+}
+.js .frame:not([data-active]):hover .frame__media {
+  opacity: 1;
+}
+.js .frame[data-active] {
+  grid-column: 1 / -1;
+  order: -1;
+}
+.js .frame[data-active] figure {
+  display: grid;
+  position: relative;
+}
+.js .frame[data-active] .frame__media {
+  aspect-ratio: 16 / 9;
+  max-height: 78svh;
+  width: 100%;
+}
+.js .frame[data-active] .frame__media::after {
+  background: linear-gradient(0deg, rgb(10 18 14 / 0.8), transparent 50%), var(--vignette);
+}
+.js .frame[data-active] .frame__caption {
+  position: absolute;
+  left: clamp(20px, 3vw, 48px);
+  right: clamp(20px, 3vw, 48px);
+  bottom: clamp(20px, 3vw, 44px);
+  padding: 0;
+}
+.js .frame[data-active] .frame__line {
+  font-size: var(--t-h2);
+}
+.js .frame[data-active] .frame__caption {
+  max-width: none;
+  grid-template-columns: minmax(0, 36rem) 1fr;
+  gap: 6px 24px;
+  align-items: end;
+}
+.js .frame[data-active] .frame__time,
+.js .frame[data-active] .frame__line {
+  grid-column: 1;
+}
+.js .frame[data-active] .frame__readout {
+  position: static;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  color: rgb(243 239 230 / 0.8);
+}
+@media (max-width: 767px) {
+  .js .frames {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px 8px;
+  }
+  .js .frame:not([data-active]) .frame__time .frame__hour {
+    display: none;
+  }
+  .js .frame[data-active] .frame__media {
+    aspect-ratio: 4 / 5;
+  }
+  .js .frame[data-active] .frame__caption {
+    grid-template-columns: 1fr;
+  }
+  .js .frame[data-active] .frame__readout {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}

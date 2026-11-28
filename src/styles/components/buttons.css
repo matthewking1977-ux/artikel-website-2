@@ -1,0 +1,116 @@
+/* Buttons (docs/03 §6): 48 px, 0 radius, label type; hover wipes from the left. */
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--fg);
+  --btn-line: currentColor;
+  --btn-wipe: var(--fg);
+  --btn-wipe-fg: var(--bg);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  overflow: hidden;
+  font-family: var(--ak-font-text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: 1px solid var(--btn-line);
+  border-radius: 0;
+  transition: color var(--dur-1) var(--ease-out);
+  white-space: nowrap;
+}
+.btn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-wipe);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scaleX(1);
+}
+.btn:hover,
+.btn:focus-visible {
+  color: var(--btn-wipe-fg);
+}
+.btn--primary {
+  --btn-bg: var(--ak-copper);
+  --btn-fg: var(--ak-night);
+  --btn-line: var(--ak-copper);
+  --btn-wipe: var(--ak-bone);
+  --btn-wipe-fg: var(--ak-night);
+}
+[data-theme='bone'] .btn--primary {
+  --btn-bg: var(--ak-racing);
+  --btn-fg: var(--ak-bone);
+  --btn-line: var(--ak-racing);
+  --btn-wipe: var(--ak-ink);
+  --btn-wipe-fg: var(--ak-bone);
+}
+.btn--secondary {
+  --btn-line: currentColor;
+}
+.btn--outline {
+  --btn-fg: var(--ak-copper-lift);
+  --btn-line: var(--ak-copper);
+  --btn-wipe: var(--ak-copper);
+  --btn-wipe-fg: var(--ak-night);
+}
+.btn--sm {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: var(--t-label);
+}
+.btn--block {
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.btn:disabled::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn::before {
+    transition: none;
+  }
+}
+
+/* Text link: underline grows from the left */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size var(--dur-1) var(--ease-out);
+  padding-bottom: 2px;
+}
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px;
+}
+.icon {
+  flex: none;
+  width: 16px;
+  height: 10px;
+}
+.icon--ext {
+  width: 9px;
+  height: 9px;
+}

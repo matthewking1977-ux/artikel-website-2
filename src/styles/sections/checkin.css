@@ -1,0 +1,93 @@
+/* Ready to check in? Static layout: placeholder doors (two dark panels over warm light) until
+   the Higgsfield H7 frame sequence lands; Phase 5 adds the pinned door scrub. */
+.checkin {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: calc(var(--section-pad) + 20px) var(--section-pad);
+  background: radial-gradient(70% 60% at 50% 30%, #3a2414, var(--ak-night) 70%);
+}
+.checkin__doors {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 1100px);
+  z-index: -1;
+  display: flex;
+  justify-content: center;
+  perspective: 1400px;
+}
+.checkin__light {
+  position: absolute;
+  inset: 6% 50% 0;
+  margin-inline: -24vw;
+  background: radial-gradient(
+    60% 80% at 50% 40%,
+    rgb(240 170 100 / 0.55),
+    rgb(184 115 51 / 0.2) 50%,
+    transparent 75%
+  );
+  filter: blur(10px);
+}
+.door {
+  position: relative;
+  top: 6%;
+  width: min(22vw, 300px);
+  height: 92%;
+  background: linear-gradient(90deg, #120c08, #24180f 50%, #120c08);
+  box-shadow:
+    inset 0 0 0 6px #3b2817,
+    inset 0 0 0 8px #6b4a2a;
+}
+.door--l {
+  transform: rotateY(28deg);
+  transform-origin: left;
+  margin-right: 14vw;
+}
+.door--r {
+  transform: rotateY(-28deg);
+  transform-origin: right;
+}
+.door__glass {
+  position: absolute;
+  inset: 8% 16% 22%;
+  background: linear-gradient(180deg, rgb(255 200 140 / 0.35), rgb(184 115 51 / 0.15));
+  box-shadow: inset 0 0 0 2px #6b4a2a;
+}
+.door__handle {
+  position: absolute;
+  top: 52%;
+  width: 4px;
+  height: 18%;
+  background: linear-gradient(#e2b47c, #8a5a2b);
+}
+.door--l .door__handle {
+  right: 10%;
+}
+.door--r .door__handle {
+  left: 10%;
+}
+.checkin__inner {
+  display: grid;
+  justify-items: center;
+  gap: clamp(32px, 5vw, 64px);
+  text-align: center;
+}
+.checkin__head {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+.checkin__head h2 {
+  text-shadow: 0 2px 40px rgb(10 18 14 / 0.6);
+}
+.checkin .regcard {
+  text-align: left;
+}
+@media (max-width: 767px) {
+  .door {
+    width: 30vw;
+  }
+  .door--l {
+    margin-right: 10vw;
+  }
+}

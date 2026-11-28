@@ -1,0 +1,83 @@
+/* 01 Story, reduced-motion layout (docs/04 §1): black band, four lens stops as stills, chapter mark */
+.chapter {
+  position: relative;
+}
+.story__dark {
+  background: var(--ak-black);
+  min-height: 80svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding-block: calc(var(--nav-h) + 16px) 0;
+}
+.story__dark-line {
+  align-self: center;
+  justify-self: center;
+  max-width: 16ch;
+  padding: 10vh var(--margin);
+  text-align: center;
+}
+.story__body {
+  padding-block: var(--section-pad);
+}
+.story__stops {
+  display: grid;
+  gap: clamp(32px, 4vw, 56px) var(--gutter);
+}
+@media (min-width: 768px) {
+  .story__stops {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stop:nth-child(even) {
+    margin-top: clamp(48px, 8vw, 140px);
+  }
+}
+.stop__frame {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #111;
+}
+.stop__frame picture,
+.stop__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stop__frame img {
+  transform: scale(var(--crop));
+  transform-origin: 46% 62%;
+}
+/* the focus plane, faked for the stills: the further from the focus point, the softer */
+.stop[data-ak-focus='0.15'] img {
+  filter: blur(0.4px);
+}
+.stop__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--vignette);
+  pointer-events: none;
+}
+.stop__readout {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: 12px;
+  color: var(--ak-bone);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+}
+.stop figcaption {
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+}
+.stop__n {
+  color: var(--accent-text);
+}
+.stop__line {
+  font-family: var(--ak-font-display);
+  font-weight: 300;
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  max-width: 28ch;
+}

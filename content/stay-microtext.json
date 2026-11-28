@@ -1,0 +1,65 @@
+{
+  "_status": "[NEW] copy, needs client approval (docs/07)",
+  "lines": {
+    "dawn": [
+      "The first swim belongs to whoever wakes first.",
+      "Towels folded in threes, warm from the press.",
+      "The gardener knows every guest by their shoes.",
+      "Lights stay low in the corridors until seven.",
+      "Fresh mint on the pool deck before the sun is.",
+      "We open the shutters one at a time.",
+      "The night porter hands the keys to the morning.",
+      "Somewhere a kettle. Nobody hurries."
+    ],
+    "morning": [
+      "Eggs any way you like. Toast the way we like.",
+      "The newspapers arrive pressed. An old habit.",
+      "Every table is set for two, even for one.",
+      "Ask for the corner table. Everyone does.",
+      "The concierge remembers how you take your coffee.",
+      "A late breakfast is still breakfast.",
+      "Rooms are made while you're out, never while you're in.",
+      "Flowers are changed on Mondays, and whenever they droop."
+    ],
+    "midday": [
+      "Cold towels on the hour, every hour.",
+      "Lunch is long. Nobody checks the time.",
+      "The shade moves. So do the loungers.",
+      "Lemonade is made, not poured.",
+      "The lobby stays cool and quiet. We insist.",
+      "A siesta is a perfectly good plan.",
+      "The olives are refilled before you notice.",
+      "The pool attendant knows which lounger is yours."
+    ],
+    "golden": [
+      "Sunset is the only reservation you can't make.",
+      "First drinks on the terrace at five.",
+      "We dim the lobby a little every quarter hour.",
+      "Every chair on the terrace faces the same way.",
+      "The bartender starts slicing limes at four.",
+      "Everyone looks better in this light. Ask anyone.",
+      "Ice in the bucket before you ask.",
+      "The light reaches the bar at six, on cue."
+    ],
+    "dusk": [
+      "The pianist plays nothing you'd recognise. On purpose.",
+      "Candles are lit by hand, table by table.",
+      "Dress code: whatever you were going to wear.",
+      "The bar has no clock. There's a reason.",
+      "We remember who ordered the olives.",
+      "The music gets quieter as the room gets fuller.",
+      "Dinner at nine is early here.",
+      "The doorman knows your car before you do."
+    ],
+    "night": [
+      "Tomorrow's weather, on your pillow.",
+      "The pool lights stay on until midnight.",
+      "Room service answers on the second ring.",
+      "Slippers by the bed, in your size.",
+      "The night porter has heard every story. He keeps them.",
+      "Blackout curtains. Real ones.",
+      "The quietest floor is the top one.",
+      "Checkout is at noon. We won't remind you."
+    ]
+  }
+}

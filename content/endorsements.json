@@ -1,0 +1,41 @@
+{
+  "_note": "Q9. Publish only when permission = true.",
+  "items": [
+    {
+      "quote": "[TBC: endorsement of Marc]",
+      "name": "[TBC]",
+      "role": "[TBC]",
+      "organisation": "[TBC]",
+      "order": 1,
+      "home": true,
+      "permission": false
+    },
+    {
+      "quote": "[TBC: endorsement of Marc]",
+      "name": "[TBC]",
+      "role": "[TBC]",
+      "organisation": "[TBC]",
+      "order": 2,
+      "home": true,
+      "permission": false
+    },
+    {
+      "quote": "[TBC: endorsement of Marc]",
+      "name": "[TBC]",
+      "role": "[TBC]",
+      "organisation": "[TBC]",
+      "order": 3,
+      "home": true,
+      "permission": false
+    },
+    {
+      "quote": "[TBC: endorsement of Marc]",
+      "name": "[TBC]",
+      "role": "[TBC]",
+      "organisation": "[TBC]",
+      "order": 4,
+      "home": true,
+      "permission": false
+    }
+  ]
+}

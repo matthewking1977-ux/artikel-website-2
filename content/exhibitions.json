@@ -1,0 +1,56 @@
+[
+  {
+    "name": "As told by Pattie Boyd",
+    "slug": "as-told-by-pattie-boyd",
+    "artist": "Pattie Boyd",
+    "title-prefix": "As told by",
+    "subtitle": "Behind the lens, behind The Beatles and Eric Clapton.",
+    "intro": "The first exhibition of her photography in the Middle East. Her life in pictures, curated by Pattie herself.",
+    "genre": "Music",
+    "accent": "#6E2B2B",
+    "status": "Upcoming",
+    "featured": true,
+    "events-start": "2027-03-11",
+    "events-end": "2027-03-13",
+    "opens-at": "2027-03-11T19:00:00+04:00",
+    "_opens-at-flag": "[TBC exact opening time]",
+    "run-ends": "[TBC]",
+    "venue": "The H Dubai",
+    "venue-address": "One Sheikh Zayed Road, Dubai",
+    "hero-image": "[TBC: featured print]",
+    "hero-gallery": [
+      "[TBC: 6 contact-sheet frames]"
+    ],
+    "story-title": "The woman at the heart of it all.",
+    "story-body": "Model, muse and photographer, Pattie Boyd moved through the worlds of fashion and music with a camera of her own. One of the most photographed faces of the 1960s, she married George Harrison, and became the inspiration for some of the most famous love songs ever written.\n\nThis is her story in her own pictures: an intimate archive of the people and moments she lived among, shown for the first time in the Middle East.",
+    "story-images": [
+      "[TBC: 5 images, rights to clear]"
+    ],
+    "quote": "Music history, fashion history and cultural legacy, in one room.",
+    "tickets-url": "[TBC: Platinumlist URL]",
+    "vip-enabled": true,
+    "virtual-url": "[TBC: Exhibbit URL]",
+    "virtual-opens": "2027-03-11",
+    "virtual-closes": "[TBC]",
+    "shop-url": "[TBC: Pattie's shop URL with tracking code]",
+    "stay-title": "Make a weekend of it at The H Dubai.",
+    "stay-body": "Two nights at the home of the exhibition over the Eid weekend, with the exhibition at your door. [Package details and price to be confirmed with The H.]",
+    "stay-url": "[TBC: The H package URL]",
+    "stay-image": "[TBC]",
+    "archive-caption": "",
+    "card-image": "[TBC]",
+    "seo-title": "As told by Pattie Boyd · The H Dubai · 11–13 March 2027 · artikel:",
+    "seo-description": "Pattie Boyd's photography, curated by Pattie herself. The first exhibition of her work in the Middle East, at The H Dubai, 11 to 13 March 2027."
+  },
+  {
+    "name": "Terry O'Neill: The Greats",
+    "slug": "terry-oneill-the-greats",
+    "artist": "Terry O'Neill",
+    "genre": "Music",
+    "status": "Archive",
+    "featured": false,
+    "events-start": "2005",
+    "archive-caption": "[TBC: venue and one line]",
+    "card-image": "[TBC]"
+  }
+]

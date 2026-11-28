@@ -1,0 +1,185 @@
+{
+  "_note": "Static, not CMS. See docs/04 and docs/07. Image hour lines live in docs/07 by lineId. Sound titles/moods and the micro lines are [NEW] copy for approval.",
+  "hours": [
+    {
+      "id": "dawn",
+      "label": "Dawn",
+      "clock": "06:10",
+      "dubaiRange": [
+        5,
+        7
+      ],
+      "image": {
+        "src": "/assets/ref/image/image-01-dawn.jpg",
+        "readout": "ISO 800 · f/2 · 1/30",
+        "lightDir": "left",
+        "lineId": "image.dawn"
+      },
+      "sound": {
+        "title": "Pool deck, before anyone",
+        "mood": "Water, birdsong, a single piano.",
+        "audio": "/audio/dawn",
+        "plateMode": [
+          1,
+          2
+        ]
+      },
+      "stay": {
+        "texture": "/assets/ref/stay/stay-01-dawn-linen.jpg",
+        "printColor": "#1C2420",
+        "printOpacity": 0.88,
+        "line": "The city's still asleep. The pool isn't."
+      }
+    },
+    {
+      "id": "morning",
+      "label": "Morning",
+      "clock": "08:40",
+      "dubaiRange": [
+        7,
+        11
+      ],
+      "image": {
+        "src": "/assets/ref/image/image-02-morning.jpg",
+        "readout": "ISO 200 · f/4 · 1/125",
+        "lightDir": "right",
+        "lineId": "image.morning"
+      },
+      "sound": {
+        "title": "Breakfast room",
+        "mood": "Cups, sunlight, unhurried strings.",
+        "audio": "/audio/morning",
+        "plateMode": [
+          2,
+          3
+        ]
+      },
+      "stay": {
+        "texture": "/assets/ref/stay/stay-02-morning-cotton.jpg",
+        "printColor": "#1C2420",
+        "printOpacity": 0.92,
+        "line": "Coffee's on. The paper's folded. Take your time."
+      }
+    },
+    {
+      "id": "midday",
+      "label": "Midday",
+      "clock": "12:30",
+      "dubaiRange": [
+        11,
+        15
+      ],
+      "image": {
+        "src": "/assets/ref/image/image-03-midday.jpg",
+        "readout": "ISO 100 · f/8 · 1/500",
+        "lightDir": "top",
+        "lineId": "image.midday"
+      },
+      "sound": {
+        "title": "The lobby",
+        "mood": "Cool, low, nothing to interrupt.",
+        "audio": "/audio/midday",
+        "plateMode": [
+          3,
+          5
+        ]
+      },
+      "stay": {
+        "texture": "/assets/ref/stay/stay-03-midday-marble.jpg",
+        "printColor": "#0F2E22",
+        "printOpacity": 0.9,
+        "line": "Shade by the water. Cold towels on the hour."
+      }
+    },
+    {
+      "id": "golden",
+      "label": "Golden hour",
+      "clock": "17:20",
+      "dubaiRange": [
+        15,
+        18
+      ],
+      "image": {
+        "src": "/assets/ref/image/image-04-golden-hour.jpg",
+        "readout": "ISO 200 · f/2.8 · 1/250",
+        "lightDir": "right",
+        "lineId": "image.golden"
+      },
+      "sound": {
+        "title": "The terrace",
+        "mood": "Warm bass, windows open.",
+        "audio": "/audio/golden",
+        "plateMode": [
+          4,
+          5
+        ]
+      },
+      "stay": {
+        "texture": "/assets/ref/stay/stay-04-golden-brass.jpg",
+        "printColor": "#0A120E",
+        "printOpacity": 0.85,
+        "line": "The terrace faces west for a reason."
+      }
+    },
+    {
+      "id": "dusk",
+      "label": "Dusk",
+      "clock": "18:45",
+      "dubaiRange": [
+        18,
+        20
+      ],
+      "image": {
+        "src": "/assets/ref/image/image-05-dusk.jpg",
+        "readout": "ISO 1600 · f/2 · 1/60",
+        "lightDir": "left",
+        "lineId": "image.dusk"
+      },
+      "sound": {
+        "title": "The bar, first round",
+        "mood": "Brushed drums, low lamps.",
+        "audio": "/audio/dusk",
+        "plateMode": [
+          5,
+          7
+        ]
+      },
+      "stay": {
+        "texture": "/assets/ref/stay/stay-05-dusk-suede.jpg",
+        "printColor": "#F3EFE6",
+        "printOpacity": 0.9,
+        "line": "The lights come down. The bar comes up."
+      }
+    },
+    {
+      "id": "night",
+      "label": "Night",
+      "clock": "22:10",
+      "dubaiRange": [
+        20,
+        5
+      ],
+      "image": {
+        "src": "/assets/ref/image/image-06-night.jpg",
+        "readout": "ISO 3200 · f/1.4 · 1/30",
+        "lightDir": "right",
+        "lineId": "image.night"
+      },
+      "sound": {
+        "title": "Last orders",
+        "mood": "Late jazz. One more song.",
+        "audio": "/audio/night",
+        "plateMode": [
+          6,
+          7
+        ]
+      },
+      "stay": {
+        "texture": "/assets/ref/stay/stay-06-night-silk.jpg",
+        "printColor": "#D08A4C",
+        "printOpacity": 0.9,
+        "line": "Turndown at nine. Nowhere you need to be."
+      }
+    }
+  ]
+}

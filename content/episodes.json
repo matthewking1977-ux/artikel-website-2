@@ -1,0 +1,89 @@
+{
+  "_note": "Q8. Never invent titles or guests.",
+  "items": [
+    {
+      "name": "[TBC: episode 1 title]",
+      "number": 1,
+      "guest": "[TBC]",
+      "guest-role": "[TBC]",
+      "published": "[TBC]",
+      "duration": "[TBC]",
+      "youtube-id": "[TBC]",
+      "spotify-url": "[TBC]",
+      "apple-url": "[TBC]",
+      "thumbnail": "[TBC]",
+      "summary": "[TBC]",
+      "featured": true
+    },
+    {
+      "name": "[TBC: episode 2 title]",
+      "number": 2,
+      "guest": "[TBC]",
+      "guest-role": "[TBC]",
+      "published": "[TBC]",
+      "duration": "[TBC]",
+      "youtube-id": "[TBC]",
+      "spotify-url": "[TBC]",
+      "apple-url": "[TBC]",
+      "thumbnail": "[TBC]",
+      "summary": "[TBC]",
+      "featured": false
+    },
+    {
+      "name": "[TBC: episode 3 title]",
+      "number": 3,
+      "guest": "[TBC]",
+      "guest-role": "[TBC]",
+      "published": "[TBC]",
+      "duration": "[TBC]",
+      "youtube-id": "[TBC]",
+      "spotify-url": "[TBC]",
+      "apple-url": "[TBC]",
+      "thumbnail": "[TBC]",
+      "summary": "[TBC]",
+      "featured": false
+    },
+    {
+      "name": "[TBC: episode 4 title]",
+      "number": 4,
+      "guest": "[TBC]",
+      "guest-role": "[TBC]",
+      "published": "[TBC]",
+      "duration": "[TBC]",
+      "youtube-id": "[TBC]",
+      "spotify-url": "[TBC]",
+      "apple-url": "[TBC]",
+      "thumbnail": "[TBC]",
+      "summary": "[TBC]",
+      "featured": false
+    },
+    {
+      "name": "[TBC: episode 5 title]",
+      "number": 5,
+      "guest": "[TBC]",
+      "guest-role": "[TBC]",
+      "published": "[TBC]",
+      "duration": "[TBC]",
+      "youtube-id": "[TBC]",
+      "spotify-url": "[TBC]",
+      "apple-url": "[TBC]",
+      "thumbnail": "[TBC]",
+      "summary": "[TBC]",
+      "featured": false
+    },
+    {
+      "name": "[TBC: episode 6 title]",
+      "number": 6,
+      "guest": "[TBC]",
+      "guest-role": "[TBC]",
+      "published": "[TBC]",
+      "duration": "[TBC]",
+      "youtube-id": "[TBC]",
+      "spotify-url": "[TBC]",
+      "apple-url": "[TBC]",
+      "thumbnail": "[TBC]",
+      "summary": "[TBC]",
+      "featured": false
+    }
+  ]
+}

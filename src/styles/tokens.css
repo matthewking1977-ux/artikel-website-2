@@ -1,0 +1,146 @@
+/* artikel: design tokens (docs/03). Brand values from the visual style guide (Oct 2026);
+   "derived" values are proposals for the dark site and need Marc's sign-off. */
+
+@font-face {
+  font-family: 'Noto Serif Display';
+  src: url('/fonts/NotoSerifDisplay-Light.woff2') format('woff2');
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Serif Display';
+  src: url('/fonts/NotoSerifDisplay-LightItalic.woff2') format('woff2');
+  font-weight: 300 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo SemiExpanded';
+  src: url('/fonts/ArchivoSemiExpanded.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo SemiExpanded';
+  src: url('/fonts/ArchivoSemiExpanded-Italic.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+/* Metric-matched fallbacks keep CLS down while the brand fonts load. */
+@font-face {
+  font-family: 'ak-serif-fallback';
+  src: local('Georgia');
+  size-adjust: 96%;
+  ascent-override: 102%;
+  descent-override: 28%;
+}
+@font-face {
+  font-family: 'ak-sans-fallback';
+  src: local('Arial');
+  size-adjust: 106%;
+  ascent-override: 90%;
+  descent-override: 22%;
+}
+
+:root {
+  /* Brand (style guide p.5) */
+  --ak-racing: #0f2e22;
+  --ak-bone: #f3efe6;
+  --ak-copper: #b87333;
+  --ak-ink: #1c2420;
+  --ak-stone: #8c8a80;
+
+  /* Derived (for sign-off) */
+  --ak-night: #0a120e;
+  --ak-black: #050807;
+  --ak-copper-lift: #d08a4c;
+  --ak-copper-deep: #9a5b24;
+  --ak-stone-deep: #6b6960;
+  --ak-line-dark: rgb(243 239 230 / 0.14);
+  --ak-line-light: rgb(28 36 32 / 0.14);
+
+  /* Programme accents (CMS-driven per exhibition) */
+  --ak-music: #6e2b2b;
+  --ak-fashion: #b98a86;
+  --ak-cinema: #1f2a44;
+  --ak-art: #4e3249;
+  --ak-culture: #c9b48a;
+  --ak-accent: var(--ak-music);
+
+  /* Type (style guide p.6: Noto Serif Display Light for headlines, Archivo SemiExpanded for text) */
+  --ak-font-display: 'Noto Serif Display', 'ak-serif-fallback', Georgia, serif;
+  --ak-font-text: 'Archivo SemiExpanded', 'ak-sans-fallback', Arial, system-ui, sans-serif;
+
+  --t-mega: clamp(64px, 11vw, 200px);
+  --t-display: clamp(44px, 6.4vw, 112px);
+  --t-h2: clamp(32px, 3.6vw, 60px);
+  --t-h3: clamp(22px, 1.8vw, 30px);
+  --t-lead: clamp(18px, 1.35vw, 22px);
+  --t-body: clamp(16px, 0.25vw + 15px, 17px);
+  --t-label: 13px;
+  --t-small: 14px;
+
+  /* Layout */
+  --margin: clamp(20px, 4vw, 64px);
+  --gutter: 16px;
+  --measure: 62ch;
+  --section-pad: clamp(96px, 14vh, 200px);
+  --nav-h: 72px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0.04, 0.4, 1);
+  --ease-snap: cubic-bezier(0.45, 0, 0.12, 1);
+  --dur-1: 0.45s;
+  --dur-2: 0.9s;
+  --dur-3: 1.4s;
+  --dur-hour: 1.8s;
+
+  --vignette: radial-gradient(ellipse at center, transparent 55%, rgb(10 18 14 / 0.55));
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+/* Surfaces. Every section sets data-theme so the nav and controls can follow it. */
+[data-theme='dark'] {
+  --bg: var(--ak-night);
+  --fg: var(--ak-bone);
+  --muted: var(--ak-stone);
+  --accent-text: var(--ak-copper);
+  --line: var(--ak-line-dark);
+  --field-line: rgb(243 239 230 / 0.4);
+  --error: var(--ak-copper-lift);
+}
+[data-theme='racing'] {
+  --bg: var(--ak-racing);
+  --fg: var(--ak-bone);
+  --muted: #b5b3a9; /* stone lifted for small text on racing green (6.1:1) */
+  --accent-text: var(--ak-copper-lift);
+  --line: var(--ak-line-dark);
+  --field-line: rgb(243 239 230 / 0.4);
+  --error: var(--ak-copper-lift);
+}
+[data-theme='accent'] {
+  --bg: color-mix(in srgb, var(--ak-accent) 60%, var(--ak-racing));
+  --fg: var(--ak-bone);
+  --muted: rgb(243 239 230 / 0.72);
+  --accent-text: var(--ak-bone);
+  --line: var(--ak-line-dark);
+  --error: var(--ak-bone);
+}
+[data-theme='bone'] {
+  --bg: var(--ak-bone);
+  --fg: var(--ak-ink);
+  --muted: var(--ak-stone-deep);
+  --accent-text: var(--ak-copper-deep);
+  --line: var(--ak-line-light);
+  --field-line: rgb(28 36 32 / 0.45);
+  --error: var(--ak-copper-deep);
+}

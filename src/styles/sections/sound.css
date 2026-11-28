@@ -1,0 +1,215 @@
+/* 03 Sound, static layout: the plate shows a still pattern per hour (pre-rendered by
+   scripts/plates.mjs). Phase 3 replaces it with the live GPU plate. */
+.sound__grid {
+  display: grid;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+@media (min-width: 1024px) {
+  .sound__grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+.plate {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: min(100%, 86svh);
+  margin-inline: auto;
+  background: radial-gradient(circle at 50% 40%, #232a26, #101613 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(243 239 230 / 0.06),
+    0 50px 100px -40px rgb(0 0 0 / 0.8);
+  overflow: hidden;
+}
+.plate__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--dur-hour) var(--ease-inout);
+}
+.plate__img[data-active] {
+  opacity: 1;
+}
+.no-js .plate__img[data-ak-hour='dawn'] {
+  opacity: 1;
+}
+.plate__light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 50% 18%, rgb(243 239 230 / 0.08), transparent 70%);
+  pointer-events: none;
+}
+.sound__side {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.sound__word {
+  margin: 8px 0 4px -0.04em;
+}
+.sound__switch {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-block: 20px 8px;
+}
+.sound__hint {
+  color: var(--muted);
+  font-size: var(--t-small);
+  max-width: 22ch;
+}
+
+/* The brass dial: 96 px, knurled edge, rotates 90° with a soft detent */
+.dial {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  flex: none;
+}
+.dial__knob {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 240 210 / 0.55), transparent 45%),
+    radial-gradient(circle, #c99a5b 0 52%, transparent 53%),
+    repeating-conic-gradient(#7a4d22 0 2deg, #d3a468 2deg 4deg);
+  box-shadow:
+    0 10px 24px -6px rgb(0 0 0 / 0.7),
+    inset 0 0 0 1px rgb(255 230 190 / 0.25);
+  transition: transform 0.35s var(--ease-snap);
+}
+.dial__knob::after {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #e7c08a, #a8743c 70%);
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255 / 0.3),
+    inset 0 -2px 4px rgb(0 0 0 / 0.25);
+}
+.dial__mark {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 10px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: var(--ak-night);
+  border-radius: 1px;
+}
+.dial[aria-pressed='true'] .dial__knob {
+  transform: rotate(90deg);
+}
+.dial__label {
+  color: var(--muted);
+}
+.dial[aria-pressed='true'] .dial__label {
+  color: var(--ak-copper-lift);
+}
+.dial:focus-visible {
+  outline: none;
+}
+.dial:focus-visible .dial__knob {
+  outline: 2px solid var(--ak-copper-lift);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial__knob {
+    transition: none;
+  }
+}
+
+/* Track list */
+.tracks {
+  display: grid;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.track {
+  display: grid;
+  grid-template-columns: 7.5em 1fr auto;
+  grid-template-areas: 'hour title spec' 'hour mood spec';
+  gap: 2px 14px;
+  width: 100%;
+  padding: 14px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  transition: color var(--dur-1);
+}
+.track:hover,
+.track[aria-checked='true'] {
+  color: var(--fg);
+}
+.track__hour {
+  grid-area: hour;
+  padding-top: 3px;
+}
+.track[aria-checked='true'] .track__hour {
+  color: var(--ak-copper);
+}
+.track__title {
+  grid-area: title;
+  font-family: var(--ak-font-display);
+  font-size: 20px;
+  line-height: 1.25;
+}
+.track__mood {
+  grid-area: mood;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+.track__spectrum {
+  grid-area: spec;
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+  opacity: 0;
+  transition: opacity var(--dur-1);
+}
+.track__spectrum i {
+  width: 2px;
+  height: 2px;
+  background: var(--ak-copper);
+}
+.track[aria-checked='true'] .track__spectrum {
+  opacity: 0.6;
+}
+@media (max-width: 1023px) {
+  .sound__plate {
+    order: 2;
+  }
+  .tracks {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    border-top: 0;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-inline: calc(var(--margin) * -1);
+    padding-inline: var(--margin);
+    scrollbar-width: none;
+  }
+  .tracks li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .track {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'hour' 'title' 'mood';
+    width: 220px;
+    border: 1px solid var(--line);
+    padding: 14px;
+  }
+  .track__spectrum {
+    display: none;
+  }
+}

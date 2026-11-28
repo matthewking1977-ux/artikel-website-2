@@ -1,0 +1,72 @@
+/* Typography (docs/03 §2 and style guide p.6).
+   Headlines: Noto Serif Display Light; one italic phrase per line. Text: Archivo SemiExpanded.
+   Labels follow the style guide: sentence case, Medium 13/18, copper (not uppercase-tracked). */
+.t-mega,
+.t-display,
+.t-h2,
+.t-h3 {
+  font-family: var(--ak-font-display);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.t-mega {
+  font-size: var(--t-mega);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+.t-display {
+  font-size: var(--t-display);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.t-h2 {
+  font-size: var(--t-h2);
+  line-height: 1.04;
+}
+.t-h3 {
+  font-size: var(--t-h3);
+  line-height: 1.15;
+}
+.t-lead {
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  max-width: var(--measure);
+}
+.t-lead em,
+.t-mega em,
+.t-display em,
+.t-h2 em,
+.t-h3 em {
+  font-family: var(--ak-font-display);
+  font-style: italic;
+  font-weight: 300;
+}
+.t-lead em {
+  font-size: 1.08em;
+}
+/* The single copper italic word in the tagline (style guide p.6) */
+.hero__tagline em,
+.about-hero em {
+  color: var(--ak-copper);
+}
+.label {
+  font-family: var(--ak-font-text);
+  font-size: var(--t-label);
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.label--accent {
+  color: var(--accent-text);
+}
+.label--accent-lift {
+  color: var(--ak-copper-lift);
+}
+.tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+p {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
