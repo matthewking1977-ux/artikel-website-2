@@ -1,5 +1,34 @@
 # PROGRESS
 
+## Phase 1 · Story, "Iris to iris": done (28 Nov 2026), waiting for review
+
+Plan: the "artikel: Phase 1 plan" doc (two open questions there: the depth map route and which eye to use).
+
+### What to look at (`npm run dev` → /, or the Vercel preview of the `phase-1` branch)
+
+- **One pinned WebGL2 sequence** (`src/modules/story`), 500 vh on desktop, 420 vh on phones, driven by one scrubbed number. Every frame is a pure function of that number, so scrolling back up replays it exactly (checked: frames at the same scroll position going down and coming back up are pixel-identical).
+- **Hero hold → push into the pupil.** The hero `<img>` stays the LCP; the canvas fades in over it on the same crop. The camera scales around the pupil while drifting it to the centre, then hands over to the macro eye with both pupils on the same circle (same centre and radius by construction). The macro shows from the pupil outwards; its pupil is masked to black.
+- **Black.** 0.285 to 0.375 of the sequence is exactly #050807 on every pixel (read back from the canvas). "Every hotel is seen before it is stayed in." and `01 · Story` are DOM text.
+- **Iris.** Nine shader-drawn blades, graphite with a copper rim light, rotate open onto the scene.
+- **Four lens stops.** 135 / 85 / 50 / 24 mm crops; between stops two glass elements slide out past the edges (barrel distortion k 0.04, 1.5 px RGB fringe at the rim). At each stop the focus racks: stop 1 the door panel and its knob are sharp and the chair is soft; stop 3 the reverse; stop 4 (f/8) everything is sharp. Captions and the focal-length readout are the Story section's own DOM.
+- **Settle.** Full-bleed dawn room, the chapter word **Story**, the definition and the services rise; the pin releases into Image.
+- **Previews:** `?eye=golden` uses the amber close-up as the opening eye (matches the macro's colour); `?scene=btl` swaps in the blue-hour room.
+- **Fallbacks:** reduced motion, JS off and no WebGL2 give the Phase 0 static layout unchanged (checked). WebGL context loss drops back to the static layout at the same place. A page reloaded mid-scroll keeps the static layout.
+- The nav's Story link and the hero's Scroll link jump to the start of the dark beat.
+
+### Notes and approximations
+
+- **Depth of field uses fallback shapes, not a model depth map.** The cloud session can't reach Hugging Face, so `scripts/story-assets.mjs` draws near / mid / far regions for the two scenes (`public/assets/gen/story/*-depth.png`). `scripts/depth/depth.py` (Depth Anything V2 Small) is written and documented; run it where Hugging Face is reachable and point `data-ak-scene-depth` at its output.
+- **Anchors.** I measured the pupils: macro centre 0.502, 0.3947, radius 0.0815 (docs said 0.501, 0.395, 0.08); the face pupil is mostly covered by a window reflection, so I set it from the visible edge at 0.385, 0.424, radius 0.018.
+- **The eye colours differ** (blue-grey face, amber macro). The handover reveals the macro as a ring from the pupil outwards during the fastest part of the push. Your call in the plan doc.
+- **Large textures:** face 3200 px and macro 4096 px (desktop) / 1920 and 2048 (phones) are made by `npm run story-assets` and uploaded in strips across frames.
+- **Frame rate:** I can't measure real devices from the cloud. In the software renderer the depth-of-field frames cost about 3 to 4 times the eye frames; on a GPU that is about 35 texture reads per pixel (around 100 in the glass fringe), well within an M1's budget. Please check on your Mac and an iPhone.
+- The readout shows focal length and aperture only; the brief's example adds a focus distance (`focus 0.6 m`) that the copy doesn't give: `[TBC: focus distance per stop, or drop it]`.
+- The Higgsfield eye-idle loop (H1) isn't in the pack, so the hero is the still.
+- Lazy chunk: story 6.8 KB gzip. Initial JS unchanged (55 KB gzip).
+
+---
+
 ## Phase 6 · Exhibition page: done (28 Nov 2026), waiting for review
 
 Plan: the "artikel: Phase 6 plan" doc (Matt's answers: generated images in the repo; the virtual-exhibition button shows disabled before it opens).

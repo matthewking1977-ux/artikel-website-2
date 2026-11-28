@@ -81,3 +81,155 @@
   line-height: 1.2;
   max-width: 28ch;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   The pinned sequence (src/modules/story). Only applies once the module has started (.is-seq):
+   without it the hero and the Story chapter above are the page.
+   --------------------------------------------------------------------------------------------- */
+.seq.is-seq {
+  height: 500svh;
+}
+@media (max-width: 767px) {
+  .seq.is-seq {
+    height: 420svh;
+  }
+}
+.is-seq .seq__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ak-black);
+  isolation: isolate;
+}
+.seq__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+.seq__canvas.is-ready {
+  opacity: 1;
+}
+.seq__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgb(5 8 7 / 0.82) 0%, rgb(5 8 7 / 0.3) 38%, transparent 62%);
+}
+.is-seq .hero {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+.is-seq .hero__content,
+.is-seq .hero__scroll {
+  z-index: 3;
+  will-change: opacity, transform;
+}
+/* the Story chapter becomes the overlay layer */
+.is-seq .chapter--story {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.is-seq .chapter--story a,
+.is-seq .chapter--story button {
+  pointer-events: auto;
+}
+.is-seq .story__dark {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  background: none;
+  padding: 0;
+  display: block;
+}
+.is-seq .story__dark > .wrap {
+  position: absolute;
+  top: calc(var(--nav-h) + 16px);
+  left: 0;
+  right: 0;
+}
+.is-seq .story__dark-line {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  padding: 0 var(--margin);
+}
+.is-seq .story__body {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.is-seq .story__stops {
+  display: block;
+}
+.is-seq .stop {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: clamp(40px, 9vh, 96px);
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.is-seq .stop__frame {
+  display: none;
+}
+.is-seq .stop figcaption {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0;
+}
+.is-seq .stop__n {
+  order: 2;
+  color: var(--ak-bone);
+  white-space: pre;
+}
+.is-seq .stop__line {
+  max-width: 22ch;
+  font-size: var(--t-h2);
+}
+.is-seq .chapter-word {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: clamp(40px, 8vh, 96px);
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.is-seq .chapter-mark,
+.is-seq .story__dark-line {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (max-width: 767px) {
+  .is-seq .stop figcaption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .is-seq .stop__n {
+    order: 0;
+  }
+}
+.is-seq .hero {
+  isolation: auto;
+}
+.is-seq .hero__media {
+  z-index: 0;
+}
+.is-seq .hero,
+.is-seq .chapter--story {
+  background: none;
+}

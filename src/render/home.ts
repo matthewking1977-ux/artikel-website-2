@@ -32,7 +32,7 @@ function story(): string {
   const stops = copy.story.stops
     .map((s, i) => {
       const scale = (1 / Math.sqrt(CROP[s.focal])).toFixed(3);
-      return `<li class="stop" data-ak-focal="${parseInt(s.focal)}" data-ak-focus="${s.focus}">
+      return `<li class="stop" data-ak-focal="${parseInt(s.focal)}" data-ak-aperture="${parseFloat(s.aperture.replace('f/', ''))}" data-ak-crop="${CROP[s.focal]}" data-ak-focus="${s.focus}">
 <figure>
 <div class="stop__frame" style="--crop:${scale}" data-focus="${s.focus}">
 ${picture(scene, { alt: '', sizes: '(min-width: 768px) 45vw, 100vw', className: 'stop__img' })}
@@ -43,13 +43,13 @@ ${picture(scene, { alt: '', sizes: '(min-width: 768px) 45vw, 100vw', className: 
 </li>`.replace('<li class="stop"', `<li class="stop" style="--i:${i}"`);
     })
     .join('');
-  return `<section class="chapter chapter--story" id="story" data-ak-module="story" data-theme="dark" aria-labelledby="story-title">
+  return `<section class="chapter chapter--story" id="story" data-theme="dark" aria-labelledby="story-title">
 <div class="story__dark">
 <div class="wrap">${chapterMark(copy.story.mark)}</div>
 <p class="story__dark-line t-display">${esc(copy.story.dark)}</p>
 </div>
 <div class="wrap story__body">
-<ol class="story__stops" data-ak-scene="${imageSrc(scene, 2560)}">${stops}</ol>
+<ol class="story__stops">${stops}</ol>
 ${chapterWord('story', copy.story.word, copy.story.def, copy.story.services)}
 </div>
 </section>`;
@@ -245,10 +245,42 @@ ${programmeCard(ex)}
 </section>`;
 }
 
+/**
+ * Hero + Story as one pinned WebGL sequence (docs/04 §1, src/modules/story). The two sections stay
+ * complete static layouts; the wrapper only carries what the shader needs. Anchors are fractions of
+ * each image; pupil radii are fractions of the image width.
+ */
+function heroAndStory(): string {
+  const gen = '/assets/gen/story';
+  const data = {
+    'data-ak-module': 'story',
+    'data-ak-face': `${gen}/face-3200.webp`,
+    'data-ak-face-small': imageSrc('story/story-01-eye-face', 1920),
+    'data-ak-face-anchor': '0.385 0.424 0.018',
+    'data-ak-macro': `${gen}/macro-4096.webp`,
+    'data-ak-macro-small': `${gen}/macro-2048.webp`,
+    'data-ak-macro-anchor': '0.502 0.3947 0.0815',
+    'data-ak-golden': `${gen}/golden-1926.webp`,
+    'data-ak-golden-anchor': '0.535 0.4373 0.0713',
+    'data-ak-scene': imageSrc('image/image-01-dawn', 2560),
+    'data-ak-scene-depth': `${gen}/dawn-depth.png`,
+    'data-ak-scene-alt': `${gen}/btl-2560.webp`,
+    'data-ak-scene-alt-depth': `${gen}/btl-depth.png`,
+  };
+  const attrs = Object.entries(data)
+    .map(([k, v]) => `${k}="${esc(v)}"`)
+    .join(' ');
+  return `<div class="seq" ${attrs}>
+<div class="seq__stage">
+${hero()}
+${story()}
+</div>
+</div>`;
+}
+
 export function renderHome(): string {
   const main = [
-    hero(),
-    story(),
+    heroAndStory(),
     image(),
     sound(),
     stay(),

@@ -15,6 +15,7 @@ import { init as initNav } from './modules/nav';
 
 type Init = (root: HTMLElement) => () => void;
 const loaders: Record<string, () => Promise<{ init: Init }>> = {
+  story: () => import('./modules/story'),
   image: () => import('./modules/image'),
   sound: () => import('./modules/sound'),
   stay: () => import('./modules/stay'),

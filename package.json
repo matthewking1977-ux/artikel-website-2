@@ -12,6 +12,7 @@
     "fonts": "sh scripts/fonts.sh",
     "brand": "node scripts/brand.mjs",
     "placeholders": "node scripts/placeholder-prints.mjs",
+    "story-assets": "node scripts/story-assets.mjs",
     "fingerprint": "echo \"Phase 4: scripts/fingerprint is not written yet\" && exit 1",
     "lint": "eslint . && prettier --check \"src/**/*.{ts,css}\" \"*.html\"",
     "format": "prettier --write \"src/**/*.{ts,css}\" \"*.html\"",
