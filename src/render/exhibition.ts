@@ -4,7 +4,30 @@ import { allExhibitions, dateRange, exTitle, featuredExhibition, type Exhibition
 import events from '../../content/events.json';
 import prints from '../../content/prints.json';
 import partners from '../../content/partners.json';
-import { cms, esc, href, isTbc, tbc, tone } from './util';
+import { attrs, cms, esc, href, isTbc, tbc, tone } from './util';
+import placeholderSizes from './placeholder-prints.json';
+
+/**
+ * Print image for number n: the supplied image once Q3 is answered, else a neutral
+ * placeholder from scripts/placeholder-prints.mjs (abstract tones, never people).
+ */
+export function printImage(n: number): {
+  src: string;
+  thumb: string;
+  w: number;
+  h: number;
+  placeholder: boolean;
+} {
+  const id = String(n).padStart(2, '0');
+  const s = (placeholderSizes as Record<string, { w: number; h: number }>)[String(n)];
+  return {
+    src: `/assets/gen/prints/print-${id}.webp`,
+    thumb: `/assets/gen/prints/print-${id}-thumb.webp`,
+    w: s.w,
+    h: s.h,
+    placeholder: true,
+  };
+}
 
 const UTM = 'utm_source=artikeluae&utm_medium=website&utm_campaign=astoldby-pattie';
 function withUtm(url: string | undefined): string {
@@ -12,26 +35,48 @@ function withUtm(url: string | undefined): string {
   return `${url}${(url as string).includes('?') ? '&' : '?'}${UTM}`;
 }
 
+/** A CMS date as a Dubai-time instant: start of day, or end of day for closing dates. */
+function isoDay(v: string, end = false): string {
+  if (/^\d{4}-\d{2}-\d{2}T/.test(v)) return v;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+  return `${v}T${end ? '23:59:59' : '00:00:00'}+04:00`;
+}
+/** When the run ends: run-ends if confirmed (Q7), else the last event day. */
+function endsAt(ex: Exhibition): string {
+  return isoDay(String(ex['run-ends'] ?? ''), true) || isoDay(String(ex['events-end'] ?? ''), true);
+}
+function endDateLabel(ex: Exhibition): string {
+  const e = endsAt(ex).slice(0, 10);
+  return e ? dateRange(e) : '';
+}
+
 const status = (ex: Exhibition) => String(ex.status).toLowerCase().replace(/\s+/g, '-');
 
 function hero(ex: Exhibition): string {
-  const frames = ['14A', '15', '15A', '16', '16A', '17']
-    .map(
-      (n, i) => `<li class="contact__frame"${i === 0 ? ' data-active' : ''}>
-<button type="button" class="contact__btn" aria-pressed="${i === 0}" aria-label="Frame ${n}">
-${tone(`contact-sheet frame ${i + 1}`, { ratio: '3/2', tone: 3 + (i % 3) })}
+  const nums = ['14A', '15', '15A', '16', '16A', '17'];
+  const frames = nums
+    .map((n, i) => {
+      const im = printImage(i + 1);
+      return `<li class="contact__frame"${i === 0 ? ' data-active' : ''}>
+<button type="button" class="contact__btn" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-label="Frame ${n}" data-ak-src="${im.src}" data-ak-w="${im.w}" data-ak-h="${im.h}">
+<img src="${im.thumb}" alt="" width="${im.w}" height="${im.h}" loading="lazy" decoding="async">
 </button>
 <span class="contact__no tnum" aria-hidden="true">${n}</span>
 ${i === 0 ? greasePencil() : ''}
-</li>`,
-    )
+</li>`;
+    })
     .join('');
+  const f = printImage(1);
   return `<section class="ex-hero" id="top" data-theme="dark" data-ak-module="darkroom" aria-labelledby="ex-title">
 <div class="ex-hero__safelight" aria-hidden="true"></div>
 <div class="wrap ex-hero__grid">
 <div class="ex-hero__text">
 <p class="label label--accent" data-ak-live-only>${esc(dateRange(ex['events-start'], ex['events-end']))} · ${esc(ex.venue ?? '')}</p>
-<p class="label label--accent" data-ak-archive-only>${cms(ex['archive-caption'] || '[TBC: archive caption]')}</p>
+<p class="label label--accent" data-ak-archive-only>${esc(
+    copy.ex.archiveHero
+      .replace('{venue}', ex.venue ?? '')
+      .replace('{dates}', dateRange(ex['events-start'], endsAt(ex).slice(0, 10) || ex['events-end'])),
+  )}</p>
 <h1 class="t-display ex-hero__title" id="ex-title"><span class="ex-hero__prefix">${esc(ex['title-prefix'] ?? '')}</span> <em>${esc(
     ex.artist ?? '',
   )}</em></h1>
@@ -45,9 +90,12 @@ ${isTbc(ex['tickets-url']) ? `<p class="ex-hero__note">${tbc('Platinumlist URL')
 </div>
 <div class="ex-hero__media">
 <figure class="mount" data-ak-develop>
-${tone('featured print, supplied by Pattie’s team (Q3)', { ratio: '4/5', tone: 4, className: 'mount__print' })}
+<div class="mount__print" style="--ratio:${f.w}/${f.h}">
+<img class="mount__img" src="${f.src}" alt="${f.placeholder ? 'Placeholder print' : ''}" width="${f.w}" height="${f.h}" fetchpriority="high" decoding="async">
+</div>
+${f.placeholder ? `<figcaption class="mount__note">${tbc('featured print and contact sheet supplied by Pattie’s team, Q3. Neutral placeholders for now')}</figcaption>` : ''}
 </figure>
-<ol class="contact" aria-label="Contact sheet" data-ak-module="loupe">${frames}</ol>
+<ol class="contact" role="radiogroup" aria-label="Contact sheet" data-ak-module="loupe">${frames}</ol>
 </div>
 </div>
 </section>`;
@@ -64,8 +112,8 @@ function countdown(ex: Exhibition): string {
   const u = copy.ex.countUnits;
   return `<section class="countdown" data-theme="accent" data-ak-module="countdown" data-ak-opens-at="${esc(opens)}" data-ak-run-ends="${esc(
     String(ex['run-ends'] ?? ''),
-  )}" data-ak-live-only aria-label="${esc(copy.ex.countBefore)}">
-<div class="wrap countdown__inner">
+  )}" data-ak-live-only aria-label="${esc(copy.ex.countBefore)}" data-ak-not-archive>
+<div class="wrap countdown__inner" data-ak-before>
 <p class="countdown__label t-h3">${esc(copy.ex.countBefore)}</p>
 <p class="countdown__value tnum" data-ak-count>
 <span class="countdown__static">${esc(fallback)}</span>
@@ -74,6 +122,10 @@ function countdown(ex: Exhibition): string {
   )} <i aria-hidden="true">·</i> <b data-ak-minutes>--</b> ${esc(u.minutes)}</span>
 </p>
 ${isTbc(String(ex['_opens-at-flag'] ?? '')) ? `<p class="countdown__note">${tbc('exact opening time, Q7')}</p>` : ''}
+</div>
+<div class="wrap countdown__inner" data-ak-during hidden>
+<p class="countdown__label t-h3">${esc(copy.ex.countDuring.replace('{endDate}', endDateLabel(ex)))}</p>
+${isTbc(String(ex['run-ends'] ?? '')) ? `<p class="countdown__note">${tbc('end of the run, Q7. Using the last event day')}</p>` : ''}
 </div>
 </section>`;
 }
@@ -147,13 +199,16 @@ type Print = (typeof prints.items)[number];
 function printItem(p: Print): string {
   const n = String(p.number).padStart(2, '0');
   const sold = p.remaining <= 0;
+  const im = printImage(p.number);
   return `<li class="print" data-ak-print data-ak-number="${p.number}" data-ak-title="${esc(p.name)}" data-ak-year="${esc(
     p.year,
-  )}" data-ak-edition="${p.edition}" data-ak-remaining="${p.remaining}" data-ak-size="${esc(p.size)}" data-ak-src="${esc(
-    isTbc(p.image) ? '' : p.image,
+  )}" data-ak-edition="${p.edition}" data-ak-remaining="${p.remaining}" data-ak-size="${esc(p.size)}" data-ak-story="${esc(
+    p.story,
+  )}" data-ak-src="${im.src}" data-ak-thumb="${im.thumb}" data-ak-w="${im.w}" data-ak-h="${im.h}" data-ak-virtual-link="${esc(
+    p['virtual-link'] ?? '',
   )}">
 <figure>
-${tone(`print ${p.number}`, { ratio: '4/5', tone: (p.number * 7) % 9 })}
+<div class="print__img" style="--ratio:${im.w}/${im.h}"><img src="${im.thumb}" alt="${im.placeholder ? `Placeholder for print ${p.number}` : ''}" width="${im.w}" height="${im.h}" loading="lazy" decoding="async"></div>
 <figcaption>
 <p class="label tnum print__no">${n} / 30</p>
 <p class="print__title">${cms(p.name)}</p>
@@ -162,13 +217,55 @@ ${tone(`print ${p.number}`, { ratio: '4/5', tone: (p.number * 7) % 9 })}
       ? esc(copy.ex.soldout)
       : esc(copy.ex.remain.replace('{r}', String(p.remaining)).replace('{n}', String(p.edition)))
   }</p>
+<button type="button" class="link print__open js-only" data-ak-open-print>${esc(copy.ex.printsEnter)} <span class="sr-only">: ${n} / 30</span></button>
 <a class="link print__reserve" href="#reserve" data-ak-reserve data-ak-live-only>${esc(sold ? copy.ex.waitlist : copy.ex.reserve)} ${arrow()}</a>
 </figcaption>
 </figure>
 </li>`;
 }
 
-function printsSection(): string {
+/** The print room overlay (docs/05 §6). Cloned by src/modules/print-ring; all copy stays in the DOM. */
+function roomTemplate(ex: Exhibition): string {
+  const virtualUrl = String(ex['virtual-url'] ?? '');
+  return `<template data-ak-room-template>
+<div class="room" data-room-theme="night" role="dialog" aria-modal="true" aria-labelledby="room-title">
+<h2 class="sr-only" id="room-title">${esc(copy.ex.printsTitle)}</h2>
+<div class="room__stage" data-ak-stage></div>
+<div class="room__bar">
+<button type="button" class="link room__leave" data-ak-leave>${esc(copy.ex.printsLeave)}</button>
+<div class="room__controls label">
+<button type="button" class="room__ctl" data-ak-front>${esc(copy.ex.frontView)}</button>
+<button type="button" class="room__ctl" data-ak-light aria-pressed="false">${esc(copy.ex.galleryLight)}</button>
+</div>
+</div>
+<p class="room__caption label tnum" data-ak-caption><span data-ak-cap-no></span><span aria-hidden="true">&nbsp;&nbsp;·&nbsp;&nbsp;</span><span class="cap-title"><span data-ak-cap-title></span></span></p>
+<ul class="room__thumbs" data-ak-thumbs aria-label="${esc(copy.ex.printsLabel)}" inert></ul>
+<section class="room__panel" data-ak-panel aria-live="polite" inert>
+<p class="label tnum room__line" data-ak-p-no></p>
+<h3 class="t-h2 room__line room__title" data-ak-p-title></h3>
+<dl class="room__facts room__line">
+<div><dt class="label">${esc(copy.ex.year)}</dt><dd class="tnum" data-ak-p-year></dd></div>
+<div><dt class="label">${esc(copy.ex.edition)}</dt><dd data-ak-p-edition></dd></div>
+<div><dt class="label">${esc(copy.ex.remaining)}</dt><dd data-ak-p-remaining></dd></div>
+<div><dt class="label">${esc(copy.ex.size)}</dt><dd data-ak-p-size></dd></div>
+</dl>
+<p class="room__story room__line" data-ak-p-story></p>
+<div class="room__actions room__line" data-ak-live-only>
+<button type="button" class="btn btn--primary" data-ak-p-reserve data-reserve="${esc(copy.ex.reserve)}" data-waitlist="${esc(copy.ex.waitlist)}"><span></span></button>
+<a class="btn btn--secondary" data-ak-p-virtual href="${href(virtualUrl)}" target="_blank" rel="noopener" data-from="${esc(
+    copy.ex.virtualFrom.replace(
+      '{date}',
+      dateRange(String(ex['virtual-opens'] ?? '')).replace(/ \d{4}$/, ''),
+    ),
+  )}" data-label="${esc(copy.ex.virtualSee)}"><span>${esc(copy.ex.virtualSee)}</span></a>
+</div>
+<button type="button" class="link room__back room__line" data-ak-back>${esc(copy.ex.backToRing)}</button>
+</section>
+</div>
+</template>`;
+}
+
+function printsSection(ex: Exhibition): string {
   const items = [...prints.items].sort((a, b) => a.number - b.number);
   const f = copy.ex.reserveFields;
   return `<section class="prints section" id="prints" data-theme="dark" data-ak-module="print-ring" aria-labelledby="prints-title">
@@ -176,11 +273,20 @@ function printsSection(): string {
 <header class="prints__head">
 <div><p class="label label--accent">${esc(copy.ex.printsLabel)}</p><h2 class="t-h2" id="prints-title">${esc(copy.ex.printsTitle)}</h2></div>
 <div><p>${esc(copy.ex.printsBody)}</p>
-<button type="button" class="btn btn--secondary prints__enter" disabled title="Phase 6"><span>${esc(copy.ex.printsEnter)}</span></button></div>
+<button type="button" class="btn btn--secondary prints__enter js-only" data-ak-enter disabled><span>${esc(copy.ex.printsEnter)}</span></button></div>
 </header>
-<p class="prints__note">${tbc('30 prints with titles, years and stories, Q3. Neutral tone cards until then; never stand-in photos of people')}</p>
-<ol class="prints__grid">${items.map(printItem).join('')}</ol>
+<p class="prints__note">${tbc('30 prints with titles, years and stories, Q3. Neutral placeholder prints until then; never stand-in photos of people')}</p>
 </div>
+<div class="ring" data-ak-ring hidden>
+<div class="ring__track"><div class="ring__stage" data-ak-stage>
+<p class="ring__caption label tnum" data-ak-caption><span data-ak-cap-no></span><span aria-hidden="true">&nbsp;&nbsp;·&nbsp;&nbsp;</span><span class="cap-title"><span data-ak-cap-title></span></span></p>
+<div class="ring__steps label" data-ak-steps hidden><button type="button" class="link" data-ak-prev>${esc(copy.ex.prev)}</button><button type="button" class="link" data-ak-next>${esc(copy.ex.next)}</button></div>
+</div></div>
+</div>
+<div class="wrap">
+<ol class="prints__grid" aria-label="${esc(copy.ex.printsLabel)}">${items.map(printItem).join('')}</ol>
+</div>
+${roomTemplate(ex)}
 <aside class="sheet" id="reserve" aria-labelledby="reserve-title" data-theme="bone" data-ak-live-only>
 <a class="sheet__scrim" href="#prints" aria-label="${esc(copy.nav.close)}" tabindex="-1"></a>
 <div class="sheet__panel" role="dialog" aria-modal="false" aria-labelledby="reserve-title">
@@ -210,14 +316,19 @@ ${privacyNote()}
 }
 
 function virtual(ex: Exhibition): string {
+  const url = String(ex['virtual-url'] ?? '');
   return `<section class="virtual section section--tight" id="virtual" data-theme="dark" data-ak-live-only aria-label="Virtual exhibition">
 <div class="wrap">
-<div class="virtual__card">
+<div class="virtual__card" data-ak-virtual-state="before">
 <p class="t-h2">${esc(copy.ex.virtualBefore)}</p>
 <p class="label tnum">${esc(dateRange(String(ex['virtual-opens'] ?? '')))}</p>
 <a class="link" href="#newsletter-ex">${esc(copy.ex.remindMe)} ${arrow()}</a>
-${isTbc(String(ex['virtual-url'] ?? '')) ? `<p>${tbc('Exhibbit URL; "Walk the exhibition" appears from virtual-opens')}</p>` : ''}
 </div>
+<div class="virtual__card virtual__card--open" data-ak-virtual-state="open">
+${tone('virtual exhibition poster image', { ratio: '16/9', tone: 3 })}
+<a class="btn btn--primary" href="${href(url)}" target="_blank" rel="noopener"><span>${esc(copy.ex.virtualCta)}${external()}</span></a>
+</div>
+${isTbc(url) ? `<p class="virtual__note">${tbc('Exhibbit URL, and whether it can be embedded')}</p>` : ''}
 </div>
 </section>`;
 }
@@ -355,7 +466,7 @@ export function renderExhibition(): string {
     storySection(ex),
     quote(ex),
     week(),
-    printsSection(),
+    printsSection(ex),
     virtual(ex),
     shop(ex),
     stayEid(ex),
@@ -368,6 +479,15 @@ export function renderExhibition(): string {
   return frame(
     'exhibition',
     main,
-    ` data-ak-status="${status(ex)}" style="--ak-accent:${esc(ex.accent ?? '#6E2B2B')}"`,
+    attrs({
+      'data-ak-status': status(ex) === 'archive' ? 'archive' : 'upcoming',
+      'data-ak-cms-status': status(ex),
+      'data-ak-opens-at': String(ex['opens-at'] ?? ''),
+      'data-ak-ends-at': endsAt(ex),
+      'data-ak-virtual': 'before',
+      'data-ak-virtual-opens': isoDay(String(ex['virtual-opens'] ?? '')),
+      'data-ak-virtual-closes': isoDay(String(ex['virtual-closes'] ?? ''), true),
+      style: `--ak-accent:${ex.accent ?? '#6E2B2B'}`,
+    }),
   );
 }

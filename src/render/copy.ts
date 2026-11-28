@@ -260,5 +260,16 @@ export const copy = {
     mapLink: 'Open in Google Maps', // [UI]
     moreFromProgramme: 'More from the Programme', // docs/05 §14
     backToRing: 'Back to the ring', // docs/05 §6
+    archiveHero: 'Shown at {venue}, {dates}', // docs/05 §14
+    prev: 'Previous', // [UI] (as Said of us)
+    next: 'Next', // [UI]
+    virtualFrom: 'From {date}', // [UI] needs approval (disabled virtual-exhibition button before it opens)
+    virtualSee: 'See it in the virtual exhibition', // docs/05 §6
+    frontView: 'Front view', // docs/05 §6 control
+    galleryLight: 'Gallery light', // docs/05 §6 control
+    size: 'Size', // [UI] print panel
+    year: 'Year', // [UI] print panel
+    edition: 'Edition', // [UI] print panel
+    remaining: 'Remaining', // [UI] print panel
   },
 } as const;

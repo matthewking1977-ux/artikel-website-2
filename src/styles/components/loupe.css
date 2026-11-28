@@ -1,0 +1,41 @@
+/* The photographer's loupe (src/modules/loupe). */
+.loupe {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: var(--loupe, 240px);
+  height: var(--loupe, 240px);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0b0a;
+  box-shadow:
+    0 0 0 1px rgb(243 239 230 / 0.5),
+    0 0 0 6px rgb(11 11 10 / 0.9),
+    0 0 0 7px var(--ak-copper),
+    0 24px 60px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.loupe.is-on {
+  opacity: 1;
+}
+.loupe__stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.loupe__stage .contact {
+  background-color: #0b0b0a;
+}
+.ex-hero .contact {
+  cursor: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .ex-hero .contact {
+    cursor: auto;
+  }
+}

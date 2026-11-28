@@ -7,6 +7,7 @@
 @import './components/chapter.css';
 @import './components/forms.css';
 @import './components/footer.css';
+@import './components/loupe.css';
 @import './sections/hero.css';
 @import './sections/story.css';
 @import './sections/image.css';
@@ -15,4 +16,5 @@
 @import './sections/checkin.css';
 @import './sections/daylight.css';
 @import './sections/exhibition.css';
+@import './sections/print-ring.css';
 @import './sections/about.css';

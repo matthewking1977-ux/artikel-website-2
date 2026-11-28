@@ -251,3 +251,7 @@ section:focus {
   outline-color: rgb(243 239 230 / 0.3);
   font-size: 11px;
 }
+
+[hidden] {
+  display: none !important;
+}

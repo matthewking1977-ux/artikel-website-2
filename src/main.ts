@@ -10,6 +10,7 @@ import { initClocks } from './ui/clock';
 import { bindSoundToggles } from './stores/sound';
 import { initForms } from './ui/forms';
 import { initCopy, initReserveSheet } from './ui/misc';
+import { initStatus } from './ui/status';
 import { init as initNav } from './modules/nav';
 
 type Init = (root: HTMLElement) => () => void;
@@ -19,6 +20,9 @@ const loaders: Record<string, () => Promise<{ init: Init }>> = {
   stay: () => import('./modules/stay'),
   carousel: () => import('./modules/carousel'),
   countdown: () => import('./modules/countdown'),
+  darkroom: () => import('./modules/darkroom'),
+  loupe: () => import('./modules/loupe'),
+  'print-ring': () => import('./modules/print-ring'),
   // Later phases: story (1), cursor (2), checkin (5), voice-rail (5), preloader (5),
   // darkroom, loupe, print-ring (6).
 };
@@ -66,6 +70,7 @@ function boot() {
   (window as unknown as { __lenis?: Lenis | null }).__lenis = lenis;
   const nav = document.querySelector<HTMLElement>('[data-ak-module="nav"]');
   if (nav) initNav(nav);
+  initStatus();
   initClocks();
   bindSoundToggles();
   initForms();

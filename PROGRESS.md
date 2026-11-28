@@ -1,5 +1,38 @@
 # PROGRESS
 
+## Phase 6 · Exhibition page: done (28 Nov 2026), waiting for review
+
+Plan: the "artikel: Phase 6 plan" doc (Matt's answers: generated images in the repo; the virtual-exhibition button shows disabled before it opens).
+
+### What to look at (`npm run dev` → /exhibition.html, or the Vercel preview of the `phase-6` branch)
+
+- **Darkroom hero** (`src/modules/darkroom`): the featured print develops from blank paper in 3.5 s (shadows, then midtones, then highlights, with a settling tray ripple) and the red safelight fades. Click a contact-sheet frame (or use the arrow keys) and it re-develops in 1.6 s; the copper grease-pencil box redraws round it. The develop ends **pixel-identical** to the source: in dev, `await __akDarkroomVerify()` in the console renders the last frame at full size and compares every pixel (result on the placeholder: 1280 × 1600, **0 differences**). The plain `<img>` paints first (LCP); a sheet of paper covers it only until the shader's first (paper) frame, and lifts by itself after 4 s if the module never runs.
+- **Loupe** (`src/modules/loupe`): 240 px, ×3, over the contact strip, fine pointers only. It clones the strip into the lens, so frame numbers and the grease pencil magnify too. Ready for Stay in Phase 4.
+- **Countdown and status** (`src/ui/status.ts`): the page refines the CMS status from the dates (upcoming → live at `opens-at` → archive after the run). Preview any state with `?status=upcoming|live|archive` and the virtual window with `?virtual=before|open|closed`. Archive: the hero reads "Shown at The H Dubai, 11 to 13 March 2027"; tickets, countdown, VIP, reserve and the virtual card hide; the ring stays as a record with no actions.
+- **Print ring, in-page** (`src/modules/print-ring`): a 100 vh stage pinned for 200 vh; scroll turns the ring 1.25 turns. **There is no wheel listener on the page** (checked: an 800 px wheel scrolls the page 785 px). Click a front print, or "Enter the print room".
+- **Print room**: full-screen overlay with the original behaviour: wheel (snaps to a print 0.16 s after the last event), drag (6 px threshold, momentum, tilt 0.28°/px), ←/→ glide, ↑/↓ tilt, Enter opens the front print, Esc closes the print then the room. Opening straightens the rail, rolls the others up nearest-first, and the panel rises at 1.5 s: No / title / year / edition / remaining / size / story, **Reserve this print** (or "Join the waiting list" at 0 remaining; opens the reserve sheet prefilled) and **See it in the virtual exhibition** (disabled "From 11 March" until it opens). Thumbnails (the open print + next 3) follow its corner; hover or click one for the ink-soak change. **Front view** and **Gallery light** (the theme drop; photographs never recolour). Focus is trapped in the dialog and returns to where it came from.
+- **Keyboard and screen readers**: the 30 `[data-ak-print]` items stay in the DOM (visually hidden when the ring is on). Tabbing to one turns the ring to it and outlines the caption; its "Enter the print room" button opens that print.
+- **Fallbacks**: reduced motion → no pin, Previous/Next buttons, everything jumps, no physics; no WebGL2 → the grid as before; JS off → the grid and a static hero. WebGL context loss rebuilds on restore.
+- **Placeholder prints** (`scripts/placeholder-prints.mjs`, `npm run placeholders`): 30 abstract tonal fields at varied aspect ratios (no people, no text in the image), so the ring widths and the develop can be tested until Q3. Swap `printImage()` in `src/render/exhibition.ts` for the supplied files.
+
+### Notes and approximations
+
+- The reference gives the wheel spring as "stiffness 30" without units; I calibrated it to the reference's own check values (target 2 → 0.25 @0.2 s, 1.12 @0.5 s, 1.83 @1 s, 1.98 @1.5 s). Drag uses the same scaling.
+- Gallery light: the canvas drop is exact (radius, wobble, 1.9 s ease); the room's UI text switches colour as the edge passes the controls rather than with a per-pixel `background-clip` gradient.
+- Numbers of prints facing away are hidden (they floated over the front prints as DOM text).
+- A faint 1.6 px edge on the paper mount keeps prints readable on the bone page in Gallery light.
+- Initial JS is unchanged (55 KB gzip incl. GSAP/Lenis). Lazy: print ring 14 KB, darkroom 2.2 KB, loupe 0.9 KB gzip.
+
+### New interface labels (need approval)
+
+Front view · Gallery light (both named in docs/05) · Year · Edition · Remaining · Size (print panel) · "From 11 March" on the disabled virtual button · Previous / Next (reduced-motion ring).
+
+### Still waiting on
+
+Q3 (prints, titles, years, stories, featured print and contact sheet, rights) · Q4 (price stays off) · Q6 (RSVP codes) · Q7 (opening time, end of the run: the countdown "until" uses the last event day for now) · Exhibbit URL and whether it can be embedded.
+
+---
+
 ## Phase 0 · Scaffold, design system, static pages: done (28 Nov 2026), waiting for review
 
 ### Run it
@@ -40,7 +73,7 @@ Fonts (`npm run fonts`, needs `pip install fonttools brotli`), the logo sprite (
 | Sound store plays nothing; the plate is 6 pre-rendered stills (`scripts/plates.mjs`, same Chladni maths) | Phase 3 |
 | **Stay print is a procedural placeholder** (warped loops, marked on the page); no loupe | Phase 4 (`scripts/fingerprint`) |
 | Doors are CSS panels over a warm gradient; no preloader | Phase 5 (H7 frames) |
-| Exhibition hero shows a tone card, no develop shader; prints are a grid, "Enter the print room" is disabled | Phase 6 |
+| ~~Exhibition hero shows a tone card, no develop shader; prints are a grid~~ | done in Phase 6 |
 | Film grain is static (no 12 fps shimmer) | with the motion layer |
 | Tone-only cards stand in for every missing image (never stand-in photos of people) | as assets arrive |
 
@@ -66,4 +99,4 @@ Menu · Close · Previous · Next · Subscribe · Send (VIP) · Copy / Copied ·
 
 - `image-06-night` is the Kuala Lumpur skyline (docs/09): swap before launch.
 - Initial JS is 54.5 KB gzipped *including* GSAP, ScrollTrigger and Lenis; everything else is lazy.
-- `public/assets/ref` (originals) is still copied into `dist`; move it out of `public/` before deploying if we don't need the originals served.
+- Originals now live in `assets-src/ref` (moved out of `public/`, so they aren't deployed).

@@ -87,8 +87,67 @@
   display: block;
   width: 100%;
 }
-.contact__btn .tone .tone__label {
-  display: none;
+.contact__btn img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  background: #222;
+}
+.contact__btn {
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity var(--dur-2, 0.3s);
+}
+.contact__frame[data-active] .contact__btn,
+.contact__btn:hover {
+  opacity: 1;
+}
+.grease path {
+  stroke-dasharray: 520;
+  stroke-dashoffset: 0;
+}
+.grease.is-drawing path {
+  animation: grease-draw 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes grease-draw {
+  from {
+    stroke-dashoffset: 520;
+  }
+}
+.mount__print {
+  position: relative;
+  aspect-ratio: var(--ratio, 4/5);
+  width: min(100%, calc(58vh * var(--ratio, 0.8)));
+  margin-inline: auto;
+  background: var(--ak-bone);
+}
+.mount__img,
+.mount__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mount__img.is-fading {
+  transition: opacity 0.3s;
+}
+.mount__canvas {
+  pointer-events: none;
+}
+.mount__note {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.mount__note .tbc {
+  color: var(--ak-night);
+}
+.ex-hero__safelight {
+  transition: opacity 2.4s ease-out;
+}
+.ex-hero.is-developed .ex-hero__safelight {
+  opacity: 0;
 }
 .contact__no {
   position: absolute;
@@ -332,12 +391,28 @@
   display: grid;
   gap: 12px;
 }
-.print .tone {
-  outline: clamp(6px, 0.8vw, 10px) solid var(--ak-bone);
-  outline-offset: calc(clamp(6px, 0.8vw, 10px) * -1);
+.print__img {
+  aspect-ratio: 4/5;
+  display: grid;
+  place-items: center;
+  background: rgb(243 239 230 / 0.04);
 }
-.print .tone__label {
-  display: none;
+.print__img img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  border: clamp(6px, 0.6vw, 9px) solid var(--ak-bone);
+  border-bottom-width: calc(clamp(6px, 0.6vw, 9px) * 1.55);
+  object-fit: cover;
+}
+.print__open {
+  justify-self: start;
+  font-size: var(--t-label);
+  font-weight: 500;
+  margin-top: 4px;
 }
 .print figcaption {
   display: grid;
@@ -573,4 +648,41 @@
 .more__card .label {
   color: var(--accent-text);
   margin-top: 8px;
+}
+
+/* Status and virtual window (Phase 6). Body data-ak-status / data-ak-virtual come from the
+   render step and are refined from the dates by src/ui/status.ts. */
+.page--exhibition:not([data-ak-virtual='before']) [data-ak-virtual-state='before'],
+.page--exhibition:not([data-ak-virtual='open']) [data-ak-virtual-state='open'],
+.page--exhibition[data-ak-virtual='closed'] .virtual {
+  display: none !important;
+}
+.virtual__card--open {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+.virtual__note {
+  margin-top: 16px;
+}
+
+/* Darkroom: with JS and motion allowed, a sheet of paper covers the print until the
+   develop shader paints its first (paper) frame. It lifts by itself after 4 s if the
+   module never runs, so the image is never lost. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .ex-hero:not(.is-developed) .mount__print::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ak-bone);
+    animation: paper-lift 0.6s 4s forwards;
+  }
+  .js .ex-hero:not(.is-developed) .mount__print:has(.mount__canvas)::after {
+    display: none;
+  }
+}
+@keyframes paper-lift {
+  to {
+    opacity: 0;
+  }
 }
