@@ -74,10 +74,21 @@
   width: min(78svh * 0.78, 86vw);
   color: var(--print-color);
   opacity: var(--print-opacity);
-  transition:
-    color var(--dur-hour) var(--ease-inout),
-    opacity var(--dur-hour) var(--ease-inout);
-  filter: drop-shadow(0 0 40px var(--print-glow, rgb(243 239 230 / 0.35)));
+  /* Only opacity animates: a colour change on ~80 text paths repaints every frame, so the
+     module fades the print out, swaps the colour while it's invisible, and fades it back. */
+  transition: opacity 0.45s var(--ease-inout);
+  will-change: opacity;
+}
+/* the soft glow that separates the print from busy textures: a gradient, not a filter */
+.stay__print::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--print-glow, rgb(243 239 230 / 0.35)), transparent);
+  opacity: 0.9;
+  pointer-events: none;
 }
 .stay__print:focus-visible {
   outline-offset: 8px;
@@ -171,7 +182,7 @@
 
 /* Phase 4: pinned hours (src/modules/stay). 100 vh per hour. */
 .chapter--stay.is-pinned .stay__pin {
-  height: 600svh;
+  height: 420svh; /* 70 vh per hour */
 }
 .chapter--stay.is-pinned .stay__sticky {
   position: sticky;
@@ -183,12 +194,19 @@
   height: 100svh;
   min-height: 0;
 }
-/* the slow Ken Burns drift on the hour that is showing */
-.chapter--stay.is-pinned .stay__texture img {
-  transform-origin: 50% 45%;
+/* the slow Ken Burns drift on the hour that is showing: large fine-pointer screens only, where
+   it composites cheaply; phones and tablets keep the texture still so scrolling stays smooth */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .chapter--stay.is-pinned .stay__texture img {
+    transform-origin: 50% 45%;
+  }
+  .chapter--stay.is-pinned .stay__texture[data-active] img {
+    animation: stay-drift 24s ease-in-out infinite alternate;
+    will-change: transform;
+  }
 }
-.chapter--stay.is-pinned .stay__texture[data-active] img {
-  animation: stay-drift 24s ease-in-out infinite alternate;
+.chapter--stay.is-pinned .stay__texture {
+  will-change: opacity;
 }
 @keyframes stay-drift {
   from {

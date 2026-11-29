@@ -1,8 +1,8 @@
 /**
  * 04 · Stay, "Every hotel has one" (docs/04 §4).
- *  - Pinned for six hours (100 vh each). As each hour comes up, the texture crossfades over
- *    1.8 s (CSS), the active texture drifts slowly (Ken Burns, CSS), and the print takes that
- *    hour's explicit colour pair. The shared hour store follows, so the nav clock and the music
+ *  - Pinned for six hours (70 vh each). As each hour comes up, the texture crossfades over
+ *    1.8 s (CSS), the active texture drifts slowly on large desktop screens (Ken Burns, CSS), and
+ *    the print fades out, takes that hour's colour and fades back in (opacity only, so it's cheap). The shared hour store follows, so the nav clock and the music
  *    move with it. Hour chips scroll to their hour.
  *  - The print's soft 40 px glow takes the average colour of the texture behind it.
  *  - The loupe: a glass lens ×4.5 over the fingerprint (fine pointers, and the keyboard: L,
@@ -14,15 +14,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { hourView } from '../../ui/hour-view';
 import { setHour, HOURS, type Hour } from '../../stores/hour';
 import { createLoupe, openSheet } from '../loupe';
-
-/** Relative luminance of a #rrggbb colour, 0..1. */
-function lum(hex: string): number {
-  const v = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
-}
 
 function averageColour(img: HTMLImageElement): string | null {
   try {
@@ -59,6 +50,9 @@ export function init(root: HTMLElement): () => void {
     const img = t.querySelector('img');
     const h = t.dataset.akHour as Hour;
     if (!img) continue;
+    // fetch and decode every hour up front, so the first crossfade to an hour doesn't stall a frame
+    img.loading = 'eager';
+    void img.decode?.().catch(() => undefined);
     const read = () => {
       const c = averageColour(img);
       if (c) glows.set(h, c);
@@ -77,28 +71,20 @@ export function init(root: HTMLElement): () => void {
       const tex = active.find((p) => p.dataset.akPrintColor);
       if (!tex) return;
       const next = tex.dataset.akPrintColor!;
-      // dark ink ↔ light ink: fade out in the old colour, change while invisible, fade back in,
-      // so the print never passes through a low-contrast grey
-      const flip = !!print && !!prevColour && Math.abs(lum(next) - lum(prevColour)) > 0.35;
+      // fade out, swap the colour while invisible, fade back in (opacity only: cheap)
+      const first = !prevColour;
       prevColour = next;
       clearTimeout(flipTimer);
-      if (flip && print) {
-        print.style.transition = 'opacity 0.9s var(--ease-inout)';
+      if (first || !print) {
+        root.style.setProperty('--print-color', next);
+      } else if (root.style.getPropertyValue('--print-color') !== next) {
         print.style.opacity = '0';
         flipTimer = window.setTimeout(() => {
-          print.style.transition = 'none';
           root.style.setProperty('--print-color', next);
-          void print.offsetWidth;
-          print.style.transition = 'opacity 0.9s var(--ease-inout)';
           print.style.opacity = '';
-          flipTimer = window.setTimeout(() => (print.style.transition = ''), 950);
-        }, 900);
+        }, 450);
       } else {
-        if (print) {
-          print.style.transition = '';
-          print.style.opacity = '';
-        }
-        root.style.setProperty('--print-color', next);
+        print.style.opacity = '';
       }
       root.style.setProperty('--print-opacity', tex.dataset.akPrintOpacity ?? '0.9');
       applyGlow(h);
@@ -118,7 +104,7 @@ export function init(root: HTMLElement): () => void {
         createLoupe(print, {
           size: 240,
           zoom: 4.5,
-          lerp: 0.2,
+          lerp: 0.35,
           backdrop: activeTexture,
           bgZoom: 1.6,
           keyboard: true,

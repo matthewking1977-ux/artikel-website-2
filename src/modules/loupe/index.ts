@@ -20,6 +20,9 @@ export type LoupeOptions = {
   bgZoom?: number;
   keyboard?: boolean;
   className?: string;
+  /** The target is vector (SVG): draw the clone at the zoomed size instead of scaling it, so
+   *  moving the lens is a pure translate and never repaints. */
+  vector?: boolean;
 };
 
 export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => void {
@@ -60,8 +63,9 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
       im.loading = 'eager';
     });
     rect = target.getBoundingClientRect();
-    clone.style.width = `${rect.width}px`;
-    clone.style.height = `${rect.height}px`;
+    const drawn = o.vector ? zoom : 1;
+    clone.style.width = `${rect.width * drawn}px`;
+    clone.style.height = `${rect.height * drawn}px`;
     clone.style.margin = '0';
     // a clone keeps the target's computed colour without its transitions
     const cs = getComputedStyle(target);
@@ -82,7 +86,7 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
     const lx = x - rect.left;
     const ly = y - rect.top;
     lens.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px, 0)`;
-    stage.style.transform = `translate3d(${(size / 2 - lx * zoom).toFixed(1)}px, ${(size / 2 - ly * zoom).toFixed(1)}px, 0) scale(${zoom})`;
+    stage.style.transform = `translate3d(${(size / 2 - lx * zoom).toFixed(1)}px, ${(size / 2 - ly * zoom).toFixed(1)}px, 0)${o.vector ? '' : ` scale(${zoom})`}`;
     const b = o.backdrop?.();
     if (b) {
       const r = b.rect;
