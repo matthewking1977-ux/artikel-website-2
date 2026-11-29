@@ -61,7 +61,10 @@ function image(): string {
       const c = copy.image.hours[h.id];
       return `<li class="frame" data-ak-hour="${h.id}" data-ak-light-dir="${h.image.lightDir}" data-ak-readout="${esc(
         h.image.readout,
-      )}" data-ak-time="${c.time}"${h.id === 'dawn' ? ' data-active' : ''}>
+      )}" data-ak-time="${c.time}" data-ak-src="${imageSrc(refKey(h.image.src), 1920)}" data-ak-src-small="${imageSrc(
+        refKey(h.image.src),
+        1280,
+      )}"${h.id === 'dawn' ? ' data-active' : ''}>
 <figure>
 <div class="frame__media">${picture(refKey(h.image.src), {
         alt: '',
@@ -82,6 +85,8 @@ function image(): string {
 <header class="chapter__head">${chapterMark(copy.image.mark)}${hourChips('image', 'Hour of the day')}</header>
 <ol class="frames" data-ak-hour-panels>${frames}</ol>
 ${chapterWord('image', copy.image.word, copy.image.def, copy.image.services)}
+<p class="vf-roll-line t-lead js-only" hidden data-ak-roll-line><em>${esc(copy.image.roll)}</em></p>
+<p class="vf-hint label js-only" hidden data-ak-hint data-desktop="${esc(copy.image.hintDesktop)}" data-mobile="${esc(copy.image.hintMobile)}"></p>
 </div>
 </section>`;
 }

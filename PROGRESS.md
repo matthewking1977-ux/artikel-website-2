@@ -1,5 +1,26 @@
 # PROGRESS
 
+## Phase 2 · Image, "The viewfinder": done (29 Nov 2026), waiting for review
+
+### What to look at (`npm run dev` → /#image, or the Vercel preview of the `phase-2` branch)
+
+- **One pinned WebGL2 chapter** (`src/modules/image`), about 670 vh (640 on phones): six hours of the hotel day, one screen each, then the chapter word. Every frame is a pure function of scroll progress, so it reverses exactly.
+- **Light wipes.** Between hours the next frame arrives as a soft wipe from its window side (`data-ak-light-dir`), while the outgoing frame lifts by up to +0.3 EV and the highlights bloom a little. Frames are 106% overscan, and the picture follows the viewfinder by up to 2% (parallax).
+- **Viewfinder cursor** (`src/modules/cursor`): 3:2 brackets with an AF point that locks (scales and turns copper) after 350 ms at rest; inside the brackets the picture is slightly sharper and brighter. The readout below it shows the hour's time and exposure, e.g. `12:36  ISO 100  f/8  1/500`; the minutes tick on as you scroll through the hour.
+- **Shutter.** A click (a tap on phones) gives a 60 ms blink, the shutter sound if sound is on, and drops the framed crop into "Your roll" (up to six, 3:2, 48 px tall, bottom right). With at least one shot, the end shows "Six frames. That's a morning's work for us."
+- **The hotel day.** The nav clock changes as each wipe passes halfway (`setHour(h, 'image')`). The hour chips scroll to their hour (click, or arrow keys / Home / End).
+- **Phones:** the viewfinder is fixed in the centre, the readout sits under the chips, and a tap takes the shot.
+- **Fallbacks:** reduced motion, JS off and no WebGL2 keep the Phase 0 layout (large frame plus contact strip, chips switch hours). Checked.
+- Lazy chunk: image 5.4 KB gzip.
+
+### Notes
+
+- Captions, readouts, chips and the chapter word are the section's own DOM text; the canvas only draws the photographs.
+- The thumbnails in "Your roll" are drawn from the canvas and are `aria-hidden` (they repeat what is already on the page).
+- As with Phase 1, I can't measure frame rate on real devices from the cloud. The shader is light (about 10 texture reads per pixel at most). Please check on your Mac and an iPhone.
+
+---
+
 ## Phase 1 · Story, "Iris to iris": done (28 Nov 2026), waiting for review
 
 Plan: the "artikel: Phase 1 plan" doc (two open questions there: the depth map route and which eye to use).
