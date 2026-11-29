@@ -4,7 +4,7 @@
   --print-color: #1c2420;
   --print-opacity: 0.88;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip; /* not hidden: hidden would stop the pinned stage from sticking */
 }
 .stay__textures {
   position: absolute;
@@ -30,7 +30,11 @@
   height: 100%;
   object-fit: cover;
 }
-.chapter--stay::before {
+.stay__sticky {
+  position: relative;
+  isolation: isolate;
+}
+.stay__sticky::before {
   /* keeps the text legible on the paler textures */
   content: '';
   position: absolute;
@@ -67,7 +71,7 @@
   justify-self: center;
   align-self: center;
   position: relative;
-  width: min(78svh, 86vw);
+  width: min(78svh * 0.78, 86vw);
   color: var(--print-color);
   opacity: var(--print-opacity);
   transition:
@@ -91,16 +95,24 @@
   .stay__print {
     grid-column: 2;
     grid-row: 1 / 3;
-    width: min(74svh, 46vw);
+    width: min(76svh * 0.78, 40vw);
   }
   .stay__bottom {
     grid-column: 1 / -1;
   }
 }
 .print-svg {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 400 / 420;
+  aspect-ratio: 780 / 1000;
+  overflow: visible;
+}
+.print-svg__text {
+  fill: currentColor;
+  font-family: var(--ak-font-text);
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .print-svg__note {
   display: block;
@@ -155,4 +167,42 @@
 .stay__close-line {
   max-width: 44ch;
   color: rgb(243 239 230 / 0.85);
+}
+
+/* Phase 4: pinned hours (src/modules/stay). 100 vh per hour. */
+.chapter--stay.is-pinned .stay__pin {
+  height: 600svh;
+}
+.chapter--stay.is-pinned .stay__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.chapter--stay.is-pinned .stay__stage {
+  height: 100svh;
+  min-height: 0;
+}
+/* the slow Ken Burns drift on the hour that is showing */
+.chapter--stay.is-pinned .stay__texture img {
+  transform-origin: 50% 45%;
+}
+.chapter--stay.is-pinned .stay__texture[data-active] img {
+  animation: stay-drift 24s ease-in-out infinite alternate;
+}
+@keyframes stay-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.stay__print[data-ak-cursor='loupe'] {
+  cursor: zoom-in;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stay__print.has-loupe {
+    cursor: none;
+  }
 }

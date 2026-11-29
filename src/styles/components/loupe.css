@@ -6,9 +6,13 @@
   left: 0;
   width: var(--loupe, 240px);
   height: var(--loupe, 240px);
+  pointer-events: none;
+}
+.loupe__body {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  pointer-events: none;
   background: #0b0b0a;
   box-shadow:
     0 0 0 1px rgb(243 239 230 / 0.5),
@@ -16,10 +20,43 @@
     0 0 0 7px var(--ak-copper),
     0 24px 60px rgb(0 0 0 / 0.6);
   opacity: 0;
-  transition: opacity 0.18s;
+  transform: scale(0);
+  transition:
+    opacity 0.18s,
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.loupe.is-on {
+.loupe.is-on .loupe__body {
   opacity: 1;
+  transform: scale(1);
+}
+.loupe__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+.loupe__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Stay: glass. 1 px bone rim with a 0.6 px chromatic fringe, a 14 px inner shadow and a faint
+   specular arc at the top left. */
+.loupe--glass .loupe__body {
+  box-shadow:
+    0 0 0 1px rgb(243 239 230 / 0.9),
+    -0.6px 0 0 1px rgb(255 80 60 / 0.35),
+    0.6px 0 0 1px rgb(60 140 255 / 0.35),
+    0 24px 60px rgb(0 0 0 / 0.45);
+}
+.loupe--glass .loupe__rim {
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 0.45);
+  background: radial-gradient(120% 120% at 28% 22%, rgb(255 255 255 / 0.16) 0 18%, transparent 19%);
+  mask: radial-gradient(circle, transparent 60%, #000 62%);
 }
 .loupe__stage {
   position: absolute;
@@ -38,4 +75,53 @@
   .ex-hero .contact {
     cursor: auto;
   }
+}
+
+/* Touch: the full-screen sheet */
+.loupe-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--ak-night);
+  color: var(--ak-bone);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.loupe-sheet.is-open {
+  opacity: 1;
+}
+.loupe-sheet__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.3;
+}
+.loupe-sheet__view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.loupe-sheet__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 70svh);
+  transform-origin: 50% 50%;
+}
+.loupe-sheet__close {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(243 239 230 / 0.5);
+  border-radius: 999px;
+  background: rgb(10 18 14 / 0.6);
+  color: var(--ak-bone);
+}
+.has-sheet,
+.has-sheet body {
+  overflow: hidden;
 }

@@ -68,7 +68,7 @@ function field(x, y) {
   // below the core the ridges flatten into arches that sweep past both deltas
   const below = Math.max(0, (wy - CORE[1] - 90) / 260);
   const w = Math.min(1, below * below);
-  const arch = (wy - CORE[1]) / SPACING + 0.0011 * (wx - CORE[0]) ** 2 / SPACING;
+  const arch = (wy - CORE[1]) / SPACING + (0.0011 * (wx - CORE[0]) ** 2) / SPACING;
   return loops * (1 - w) + arch * w;
 }
 
@@ -111,7 +111,8 @@ for (const c of iso)
       }
       if (cur.length) lines.push(cur);
     }
-const plen = (pts) => pts.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+const plen = (pts) =>
+  pts.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
 lines = lines.filter((l) => plen(l) > 14);
 
 // ---- minutiae ----
@@ -120,9 +121,15 @@ const gap = (line, at, size) => {
   let a = at,
     b = at,
     d = 0;
-  while (a > 0 && d < size / 2) d += Math.hypot(line[a][0] - line[a - 1][0], line[a][1] - line[a - 1][1]), a--;
+  while (a > 0 && d < size / 2) {
+    d += Math.hypot(line[a][0] - line[a - 1][0], line[a][1] - line[a - 1][1]);
+    a--;
+  }
   d = 0;
-  while (b < line.length - 1 && d < size / 2) d += Math.hypot(line[b + 1][0] - line[b][0], line[b + 1][1] - line[b][1]), b++;
+  while (b < line.length - 1 && d < size / 2) {
+    d += Math.hypot(line[b + 1][0] - line[b][0], line[b + 1][1] - line[b][1]);
+    b++;
+  }
   return [line.slice(0, a + 1), line.slice(b)];
 };
 const long = () => lines.map((l, i) => [l, i]).filter(([l]) => plen(l) > 220);
@@ -148,7 +155,10 @@ for (let k = 0; k < forks; k++) {
     if (mi !== i)
       for (let q = 0; q < m.length; q += 2) {
         const d = Math.hypot(m[q][0] - p[0], m[q][1] - p[1]);
-        if (d > SPACING * 0.6 && d < bd) (bd = d), (best = [mi, q]);
+        if (d > SPACING * 0.6 && d < bd) {
+          bd = d;
+          best = [mi, q];
+        }
       }
   if (!best || bd > SPACING * 1.8) continue;
   const [mi, q] = best;
@@ -190,7 +200,10 @@ const rdp = (pts, eps) => {
     md = 0;
   for (let i = 1; i < pts.length - 1; i++) {
     const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L;
-    if (d > md) (md = d), (idx = i);
+    if (d > md) {
+      md = d;
+      idx = i;
+    }
   }
   if (md <= eps) return [a, b];
   return [...rdp(pts.slice(0, idx + 1), eps).slice(0, -1), ...rdp(pts.slice(idx), eps)];

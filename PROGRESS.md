@@ -1,5 +1,23 @@
 # PROGRESS
 
+## Phase 4 · Stay, "Every hotel has one": done (29 Nov 2026), waiting for review
+
+### What to look at (`npm run dev` → /#stay, or the Vercel preview of the `phase-4` branch)
+
+- **The fingerprint** (`scripts/fingerprint`, `npm run fingerprint`): procedural whorl, never traced. A ridge-phase field (elliptical distance from an off-centre core, aspect 0.78, arches below the core, low-frequency warp) → 81 iso-lines (d3-contour) clipped to the oval → 10 ridge endings and 4 forks → Chaikin ×2, RDP ε 0.4. Output: `src/modules/stay/fingerprint.svg.ts` plus a plain preview SVG (approved by Matt, 29 Nov).
+- **Ridges are text.** Each ridge over 40 px carries one microtext line on a `<textPath>`, repeated and fitted with `textLength`; lines go round the whorl so neighbours carry different hours. Shorter ridges are strokes. 3.2 px text at 1440 × 900. The same 48 lines are in a visually hidden list.
+- **Pinned 600 vh**, 100 vh per hour: textures crossfade over 1.8 s with a slow 24 s Ken Burns drift; the print takes each hour's explicit colour pair (no blend modes) with a 40 px glow in the texture's average colour. When the ink flips between dark and light (golden → dusk, and back), the print fades out, changes colour while invisible, and fades back in, so it never passes through a low-contrast grey. The nav clock and music follow the hour; chips scroll to their hour.
+- **The loupe** (shared `src/modules/loupe`, now with options): desktop glass lens 240 px, ×4.5, lerp 0.2, bone rim with a 0.6 px chromatic fringe, inner shadow, specular arc, the texture magnified ×1.6 behind; hides the cursor; shrinks away over 0.3 s. Keyboard: focus the print, L toggles, arrows move 24 px, Esc closes (checked). Phones: tap opens a full-screen sheet, pan and pinch ×1–×6, readable from ×3; Close button, Esc, focus returns. The exhibition contact sheet keeps its ×3 loupe.
+- **Reduced motion:** no pinning; chips swap the hour instantly; print and loupe still work (checked).
+- Lazy chunks: stay 1.8 KB, loupe 2.3 KB gzip. The fingerprint is inline SVG in the HTML (adds about 30 KB gzip to index.html), so there's no layout shift: the box is sized by aspect ratio before fonts load.
+
+### Notes
+
+- The microtext lines are `[NEW]` copy that still needs client approval (docs/07).
+- On the palest textures (dawn linen, morning cotton) the bone headline and chips are low-contrast against the fabric; that styling is from Phase 0, so I've left it as is for your eye. A slightly stronger top-left shade would fix it.
+
+---
+
 ## Phase 3 · Sound, "The plate": done (29 Nov 2026), waiting for review
 
 ### What to look at (`npm run dev` → /#sound, or the Vercel preview of the `phase-3` branch)
