@@ -72,12 +72,35 @@
   align-self: center;
   position: relative;
   width: min(78svh * 0.78, 86vw);
-  color: var(--print-color);
+  aspect-ratio: 780 / 1000;
   opacity: var(--print-opacity);
-  /* Only opacity animates: a colour change on ~80 text paths repaints every frame, so the
-     module fades the print out, swaps the colour while it's invisible, and fades it back. */
-  transition: opacity 0.45s var(--ease-inout);
+}
+/* The print is a pre-baked white-on-transparent bitmap of the SVG microtext (npm run
+   print-bitmap) used as a mask over a flat colour, so it never repaints ~20,000 glyphs. Two
+   layers: on an hour change the module tints the hidden one and crossfades it in on top
+   (opacity only, on the compositor). */
+.print-tint {
+  position: absolute;
+  inset: 0;
+  background-color: var(--print-color);
+  -webkit-mask: url('/assets/gen/print/print-1200.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/gen/print/print-1200.webp') center / 100% 100% no-repeat;
+  transition: opacity 0.6s var(--ease-inout);
   will-change: opacity;
+}
+.print-tint + .print-tint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-tint {
+    transition: none;
+  }
+}
+.loupe-sheet__print {
+  width: 100%;
+  aspect-ratio: 780 / 1000;
+  -webkit-mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
 }
 /* the soft glow that separates the print from busy textures: a gradient, not a filter */
 .stay__print::before {

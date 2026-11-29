@@ -2,11 +2,15 @@
  * 04 · Stay, "Every hotel has one" (docs/04 §4).
  *  - Pinned for six hours (70 vh each). As each hour comes up, the texture crossfades over
  *    1.8 s (CSS), the active texture drifts slowly on large desktop screens (Ken Burns, CSS), and
- *    the print fades out, takes that hour's colour and fades back in (opacity only, so it's cheap). The shared hour store follows, so the nav clock and the music
+ *    the print crossfades to that hour's colour.
+ *  - The print is a pre-baked bitmap (npm run print-bitmap) used as a mask on two flat colour
+ *    layers. An hour change tints the hidden layer and fades it in on top: opacity only, so
+ *    nothing repaints. (The live SVG text, ~20,000 glyphs on curves, took 0.3–0.8 s to repaint.) The shared hour store follows, so the nav clock and the music
  *    move with it. Hour chips scroll to their hour.
  *  - The print's soft 40 px glow takes the average colour of the texture behind it.
  *  - The loupe: a glass lens ×4.5 over the fingerprint (fine pointers, and the keyboard: L,
- *    arrows, Esc); on touch, a tap opens the print full screen, pinch-zoomable to ×6.
+ *    arrows, Esc), drawn on a small canvas from the high-res bitmap and the hour's texture; on
+ *    touch, a tap opens the high-res print full screen, pinch-zoomable to ×6.
  * Reduced motion: no pinning, the chips swap the hour instantly; the print and loupe still work.
  */
 import { gsap } from 'gsap';
@@ -63,29 +67,47 @@ export function init(root: HTMLElement): () => void {
   }
 
   const print = root.querySelector<HTMLElement>('.stay__print');
-  let prevColour = '';
+  const tints = Array.from(root.querySelectorAll<HTMLElement>('.print-tint'));
+  let colour = '';
+  let front = 0;
   let flipTimer = 0;
   cleanups.push(() => clearTimeout(flipTimer));
+  const tint = (next: string) => {
+    if (next === colour) return;
+    const first = !colour;
+    colour = next;
+    root.style.setProperty('--print-color', next);
+    if (first || tints.length < 2) {
+      tints.forEach((t) => (t.style.backgroundColor = next));
+      return;
+    }
+    // tint the hidden layer while it's invisible, put it on top, fade it in; then hide the old one
+    const old = tints[front];
+    const nu = tints[1 - front];
+    front = 1 - front;
+    clearTimeout(flipTimer);
+    nu.style.transition = 'none';
+    nu.style.opacity = '0';
+    nu.style.backgroundColor = next;
+    nu.style.zIndex = '2';
+    old.style.zIndex = '1';
+    old.style.opacity = '1';
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        nu.style.transition = '';
+        nu.style.opacity = '1';
+      }),
+    );
+    flipTimer = window.setTimeout(() => {
+      old.style.transition = 'none';
+      old.style.opacity = '0';
+    }, 700);
+  };
   cleanups.push(
     hourView(root, 'stay', (h, active) => {
       const tex = active.find((p) => p.dataset.akPrintColor);
       if (!tex) return;
-      const next = tex.dataset.akPrintColor!;
-      // fade out, swap the colour while invisible, fade back in (opacity only: cheap)
-      const first = !prevColour;
-      prevColour = next;
-      clearTimeout(flipTimer);
-      if (first || !print) {
-        root.style.setProperty('--print-color', next);
-      } else if (root.style.getPropertyValue('--print-color') !== next) {
-        print.style.opacity = '0';
-        flipTimer = window.setTimeout(() => {
-          root.style.setProperty('--print-color', next);
-          print.style.opacity = '';
-        }, 450);
-      } else {
-        print.style.opacity = '';
-      }
+      tint(tex.dataset.akPrintColor!);
       root.style.setProperty('--print-opacity', tex.dataset.akPrintOpacity ?? '0.9');
       applyGlow(h);
     }),
@@ -95,8 +117,10 @@ export function init(root: HTMLElement): () => void {
   const activeTexture = () => {
     const t = root.querySelector<HTMLElement>('.stay__texture[data-active]');
     const img = t?.querySelector('img');
-    return t && img ? { src: img.currentSrc || img.src, rect: t.getBoundingClientRect() } : null;
+    return t && img ? { src: img.currentSrc || img.src, rect: t.getBoundingClientRect(), img } : null;
   };
+  const HI_RES = '/assets/gen/print/print-3200.webp';
+  const printAlpha = () => Number(getComputedStyle(print!).opacity) || 1;
   if (print) {
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (fine) {
@@ -106,6 +130,7 @@ export function init(root: HTMLElement): () => void {
           zoom: 4.5,
           lerp: 0.35,
           backdrop: activeTexture,
+          paint: { src: HI_RES, color: () => colour || '#f3efe6', alpha: printAlpha },
           bgZoom: 1.6,
           keyboard: true,
           className: 'loupe--glass',
@@ -114,7 +139,11 @@ export function init(root: HTMLElement): () => void {
     } else {
       let closeSheet: (() => void) | null = null;
       const open = () => {
+        const big = document.createElement('div');
+        big.className = 'loupe-sheet__print';
+        big.style.backgroundColor = colour || '#f3efe6';
         closeSheet = openSheet(print, {
+          content: big,
           backdrop: activeTexture()?.src,
           max: 6,
           closeLabel: root.dataset.akCloseLabel,

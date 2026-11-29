@@ -1,6 +1,7 @@
 /* The photographer's loupe (src/modules/loupe). */
 .loupe {
   position: fixed;
+  will-change: transform;
   z-index: 60;
   top: 0;
   left: 0;
@@ -36,6 +37,12 @@
   background-size: cover;
   background-position: center;
   will-change: transform;
+}
+.loupe__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .loupe__rim {
   position: absolute;

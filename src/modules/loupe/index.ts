@@ -1,9 +1,13 @@
 /**
  * The loupe (docs/04 §4, docs/05 §1). Shared by Stay (the fingerprint) and the exhibition
  * contact sheet.
- *  - Fine pointers: a circular lens follows the pointer (optionally with lerp). Inside, a clone
- *    of the target's DOM scaled ×zoom, placed so the point under the pointer stays fixed.
- *    Optionally a backdrop image magnified ×bgZoom sits behind it, so it reads as glass.
+ *  - Fine pointers: a circular lens follows the pointer (optionally eased, the same at any refresh
+ *    rate). Inside, a clone of the target's DOM scaled ×zoom, placed so the point under the
+ *    pointer stays fixed. Optionally a backdrop image magnified ×bgZoom sits behind it, so it
+ *    reads as glass.
+ *  - Paint mode (Stay): instead of a DOM clone, the lens is a small canvas. Each frame draws the
+ *    matching piece of the backdrop image and of a pre-baked white-on-transparent bitmap of the
+ *    target, tinted with source-in. A few hundred thousand pixels, never a huge layer.
  *    Leaving the target shrinks the lens to nothing over 0.3 s.
  *  - Keyboard (optional): the target is focusable; L toggles the lens, arrows move it 24 px,
  *    Esc closes.
@@ -13,16 +17,16 @@
 export type LoupeOptions = {
   size?: number;
   zoom?: number;
-  /** 0..1 follow factor per frame; 1 = immediate. */
+  /** 0..1 follow factor per 60 Hz frame (scaled to the real frame time); 1 = immediate. */
   lerp?: number;
-  /** The image behind the target (magnified inside the lens), or null. */
-  backdrop?: () => { src: string; rect: DOMRect } | null;
+  /** The image behind the target (magnified inside the lens), or null. In paint mode `img` is
+   *  drawn on the canvas (object-fit: cover, mapped from its on-screen box). */
+  backdrop?: () => { src: string; rect: DOMRect; img?: HTMLImageElement } | null;
+  /** Paint mode: a white-on-transparent bitmap of the target, and its tint. */
+  paint?: { src: string; color: () => string; alpha?: () => number };
   bgZoom?: number;
   keyboard?: boolean;
   className?: string;
-  /** The target is vector (SVG): draw the clone at the zoomed size instead of scaling it, so
-   *  moving the lens is a pure translate and never repaints. */
-  vector?: boolean;
 };
 
 export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => void {
@@ -40,6 +44,94 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
   const bg = lens.querySelector<HTMLElement>('.loupe__bg')!;
   document.body.append(lens);
 
+  // ---- paint mode: a canvas lens ----
+  const paint = o.paint;
+  let canvas: HTMLCanvasElement | null = null;
+  let ctx: CanvasRenderingContext2D | null = null;
+  let off: HTMLCanvasElement | null = null;
+  let octx: CanvasRenderingContext2D | null = null;
+  let bitmap: HTMLImageElement | null = null;
+  let bitmapReady = false;
+  if (paint) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas = document.createElement('canvas');
+    canvas.className = 'loupe__canvas';
+    canvas.width = canvas.height = Math.round(size * dpr);
+    ctx = canvas.getContext('2d');
+    off = document.createElement('canvas');
+    off.width = off.height = canvas.width;
+    octx = off.getContext('2d');
+    stage.replaceWith(canvas);
+    bg.remove();
+    // fetch and decode the big bitmap in idle time, never on pointer-enter
+    const load = () => {
+      bitmap = new Image();
+      bitmap.src = paint.src;
+      void bitmap
+        .decode()
+        .then(() => {
+          bitmapReady = true;
+          if (on) kick();
+        })
+        .catch(() => undefined);
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void) => number })
+      .requestIdleCallback;
+    if (ric) ric(load);
+    else window.setTimeout(load, 200);
+  }
+
+  /** Draw the square (cx ± half, cy ± half) of `img` (image px) over the whole of `c`. */
+  const drawPart = (
+    c: CanvasRenderingContext2D,
+    img: CanvasImageSource & { naturalWidth: number; naturalHeight: number },
+    cx: number,
+    cy: number,
+    half: number,
+  ) => {
+    const W = c.canvas.width;
+    const iw = img.naturalWidth,
+      ih = img.naturalHeight;
+    const x0 = cx - half,
+      y0 = cy - half,
+      span = half * 2;
+    const sx = Math.max(0, x0),
+      sy = Math.max(0, y0);
+    const ex = Math.min(iw, x0 + span),
+      ey = Math.min(ih, y0 + span);
+    if (ex <= sx || ey <= sy) return;
+    const k = W / span;
+    c.drawImage(img, sx, sy, ex - sx, ey - sy, (sx - x0) * k, (sy - y0) * k, (ex - sx) * k, (ey - sy) * k);
+  };
+
+  const draw = () => {
+    if (!ctx || !canvas || !paint) return;
+    const W = canvas.width;
+    ctx.clearRect(0, 0, W, W);
+    const b = o.backdrop?.();
+    const im = b?.img;
+    if (im && im.complete && im.naturalWidth) {
+      // object-fit: cover, centred, in the image's on-screen box (which includes any drift)
+      const r = im.getBoundingClientRect();
+      const s = Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight);
+      const ox = r.left + (r.width - im.naturalWidth * s) / 2;
+      const oy = r.top + (r.height - im.naturalHeight * s) / 2;
+      drawPart(ctx, im, (x - ox) / s, (y - oy) / s, size / 2 / bgZoom / s);
+    }
+    if (bitmap && bitmapReady && octx && off) {
+      const k = bitmap.naturalWidth / rect.width;
+      octx.globalCompositeOperation = 'source-over';
+      octx.clearRect(0, 0, W, W);
+      drawPart(octx, bitmap, (x - rect.left) * k, (y - rect.top) * k, (size / 2 / zoom) * k);
+      octx.globalCompositeOperation = 'source-in';
+      octx.fillStyle = paint.color();
+      octx.fillRect(0, 0, W, W);
+      ctx.globalAlpha = paint.alpha?.() ?? 1;
+      ctx.drawImage(off, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+  };
+
   let clone: HTMLElement | null = null;
   let rect = target.getBoundingClientRect();
   let raf = 0;
@@ -51,6 +143,8 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
     y = 0;
 
   const refresh = () => {
+    rect = target.getBoundingClientRect();
+    if (paint) return;
     clone?.remove();
     clone = target.cloneNode(true) as HTMLElement;
     clone.removeAttribute('data-ak-module');
@@ -63,9 +157,8 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
       im.loading = 'eager';
     });
     rect = target.getBoundingClientRect();
-    const drawn = o.vector ? zoom : 1;
-    clone.style.width = `${rect.width * drawn}px`;
-    clone.style.height = `${rect.height * drawn}px`;
+    clone.style.width = `${rect.width}px`;
+    clone.style.height = `${rect.height}px`;
     clone.style.margin = '0';
     // a clone keeps the target's computed colour without its transitions
     const cs = getComputedStyle(target);
@@ -79,14 +172,26 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
     if (b) bg.style.backgroundImage = `url("${b.src}")`;
   };
 
-  const place = () => {
+  let lastT = 0;
+  const place = (t: number) => {
     raf = 0;
-    x += (tx - x) * k;
-    y += (ty - y) * k;
+    // the same easing at 60 Hz and 120 Hz: k is the share of the way covered per 60 Hz frame
+    const dt = lastT ? Math.min(100, t - lastT) : 1000 / 60;
+    lastT = t;
+    const a = k >= 1 ? 1 : 1 - Math.pow(1 - k, dt / (1000 / 60));
+    x += (tx - x) * a;
+    y += (ty - y) * a;
+    lens.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px, 0)`;
+    const moving = Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3;
+    if (paint) {
+      draw();
+      if (moving) raf = requestAnimationFrame(place);
+      else lastT = 0;
+      return;
+    }
     const lx = x - rect.left;
     const ly = y - rect.top;
-    lens.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px, 0)`;
-    stage.style.transform = `translate3d(${(size / 2 - lx * zoom).toFixed(1)}px, ${(size / 2 - ly * zoom).toFixed(1)}px, 0)${o.vector ? '' : ` scale(${zoom})`}`;
+    stage.style.transform = `translate3d(${(size / 2 - lx * zoom).toFixed(1)}px, ${(size / 2 - ly * zoom).toFixed(1)}px, 0) scale(${zoom})`;
     const b = o.backdrop?.();
     if (b) {
       const r = b.rect;
@@ -94,7 +199,8 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
       bg.style.height = `${r.height * bgZoom}px`;
       bg.style.transform = `translate3d(${(size / 2 - (x - r.left) * bgZoom).toFixed(1)}px, ${(size / 2 - (y - r.top) * bgZoom).toFixed(1)}px, 0)`;
     }
-    if (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3) raf = requestAnimationFrame(place);
+    if (moving) raf = requestAnimationFrame(place);
+    else lastT = 0;
   };
   const kick = () => {
     if (!raf) raf = requestAnimationFrame(place);
@@ -165,9 +271,12 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
     ty = Math.min(rect.bottom, Math.max(rect.top, ty + m[1]));
     kick();
   };
-  // Selection changes (aria-checked, grease pencil) re-clone the content.
+  // Selection changes (aria-checked, grease pencil) re-clone the content; in paint mode a tint
+  // change just redraws.
   const mo = new MutationObserver(() => {
-    if (on) refresh();
+    if (!on) return;
+    if (paint) kick();
+    else refresh();
   });
   const onScroll = () => {
     rect = target.getBoundingClientRect();
@@ -184,7 +293,7 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
     subtree: true,
     attributes: true,
     childList: true,
-    attributeFilter: ['aria-checked', 'src', 'data-active', 'class'],
+    attributeFilter: paint ? ['style'] : ['aria-checked', 'src', 'data-active', 'class'],
   });
 
   return () => {
@@ -207,7 +316,14 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
  */
 export function openSheet(
   target: HTMLElement,
-  o: { backdrop?: string; max?: number; closeLabel?: string; label?: string } = {},
+  o: {
+    backdrop?: string;
+    max?: number;
+    closeLabel?: string;
+    label?: string;
+    /** Show this instead of a clone of the target (Stay: the tinted high-res bitmap). */
+    content?: HTMLElement;
+  } = {},
 ): () => void {
   const max = o.max ?? 6;
   const opener = document.activeElement as HTMLElement | null;
@@ -223,7 +339,7 @@ export function openSheet(
   const stage = sheet.querySelector<HTMLElement>('.loupe-sheet__stage')!;
   const btn = sheet.querySelector<HTMLButtonElement>('.loupe-sheet__close')!;
   btn.textContent = o.closeLabel ?? 'Close';
-  const clone = target.cloneNode(true) as HTMLElement;
+  const clone = o.content ?? (target.cloneNode(true) as HTMLElement);
   clone.removeAttribute('tabindex');
   clone.removeAttribute('role');
   clone.removeAttribute('aria-label');

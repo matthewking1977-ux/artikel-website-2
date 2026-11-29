@@ -1,5 +1,6 @@
 /**
- * The Stay fingerprint as markup (docs/04 §4). Ridge paths come from scripts/fingerprint
+ * The Stay fingerprint as markup (docs/04 §4). Used only by scripts/print-bitmap, which bakes it
+ * into the bitmaps the page shows (live SVG text this dense is far too slow to repaint). Ridge paths come from scripts/fingerprint
  * (src/modules/stay/fingerprint.svg.ts); each ridge longer than 40 px carries one line of the
  * microtext on a <textPath>, repeated until the ridge is full and fitted exactly with textLength.
  * Lines go round the whorl in order, so neighbouring ridges carry different hours.

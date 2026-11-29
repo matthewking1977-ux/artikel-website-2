@@ -3,7 +3,6 @@ import { arrow, chapterMark, chapterWord, frame, hourChips, hours, regCard } fro
 import { em, esc, picture, refKey, imageSrc } from './util';
 import { programmeCard, archiveList, saidOfUs, voiceSection, featuredExhibition } from './shared-sections';
 import microtext from '../../content/stay-microtext.json';
-import { fingerprintSvg } from './print';
 
 function hero(): string {
   return `<section class="hero" id="top" data-theme="dark" aria-labelledby="hero-title">
@@ -170,7 +169,7 @@ function stay(): string {
 <div class="stay__stage wrap">
 <div class="stay__top">${chapterMark(copy.stay.mark)}<p class="stay__hero t-display">${esc(copy.stay.hero)}</p></div>
 <div class="stay__print" data-ak-print-root data-ak-cursor="loupe" tabindex="0" role="img" aria-label="${esc(copy.stay.aria)}">
-${fingerprintSvg()}
+<div class="print-tint" aria-hidden="true"></div><div class="print-tint" aria-hidden="true"></div>
 </div>
 <ul class="sr-only" aria-label="The words on the fingerprint">${micro}</ul>
 <div class="stay__bottom">
