@@ -213,3 +213,24 @@
     display: none;
   }
 }
+
+/* Phase 3: the live plate (src/modules/sound/plate.ts) sits over the stills */
+.plate__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-inout);
+}
+.plate__canvas.is-ready {
+  opacity: 1;
+}
+.plate.is-live .plate__img {
+  visibility: hidden;
+}
+.track__spectrum i {
+  transform-origin: 50% 100%;
+  transition: transform 80ms linear;
+}

@@ -224,6 +224,7 @@ export function init(root: HTMLElement): () => void {
     set(chips, 1 - end);
     vfOn = 1 - smoothstep((s.uu - 5.85) / 0.1);
     vf?.setVisible(vfOn > 0.5);
+    if (hint) hint.style.opacity = vfOn.toFixed(3);
     const fr = frames[s.hour];
     const mins = Number(fr.time.slice(3)) + Math.min(9, Math.floor(clamp(s.f, 0, 1) * 10));
     vf?.setReadout(`${fr.time.slice(0, 3)}${String(mins).padStart(2, '0')}  ${fr.readout}`);

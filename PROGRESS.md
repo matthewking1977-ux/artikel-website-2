@@ -1,5 +1,27 @@
 # PROGRESS
 
+## Phase 3 · Sound, "The plate": done (29 Nov 2026), waiting for review
+
+### What to look at (`npm run dev` → /#sound, or the Vercel preview of the `phase-3` branch)
+
+- **The live plate** (`src/modules/sound/plate.ts`): about 32k brass grains (8k on phones and low-core devices), simulated on the GPU with ping-pong float textures. Grains walk down the gradient of |f| for f = cos(nπx)cos(mπy) − cos(mπx)cos(nπy), with jitter in proportion to |f|, so they gather on the nodal lines.
+- **Sound off:** each hour rests on its own mode (dawn 1,2 … night 6,7) and drifts to a neighbouring mode every 9 s. Picking a track, or the hour changing in Image, moves the plate.
+- **Sound on:** an AnalyserNode (fftSize 2048) drives it. The spectral centroid moves the plate along a 12-mode scale centred on the hour's own mode (brighter passages climb, darker ones fall), RMS sets the jitter, and onsets (spectral-flux spikes) kick the grains, which resettle. The active track shows a live 24-bar spectrum.
+- **The engine** (`src/stores/sound.ts`): nothing is created or played before a click or tap (checked: no AudioContext exists until the dial is pressed). On: the hour's track at 0.5, 2.5 s equal-power crossfades, follows the hour store, ducked −12 dB unless the Sound chapter is on screen, the tab hidden suspends it and visible resumes it (checked). A page loaded with sound on waits for the next gesture. Leaving the page by a link fades out over 1.2 s. Shutter and door one-shots only with sound on.
+- **Dial and nav pill stay in sync** (checked both ways).
+- **Music:** Matt's six Pixabay picks (`assets-src/audio`, credits in `assets-src/audio/CREDITS.md`), made into seamless loops at −16 LUFS by `npm run audio` → `public/audio/<hour>.opus` and `.m4a` (Safari).
+- **Reduced motion:** the pre-rendered still plate per hour; sound still works (checked).
+- Lazy chunk: sound 4.6 KB gzip. Initial JS 56.6 KB gzip.
+
+### Notes and open items
+
+- The track titles and moods on the page are from the copy deck and describe the intended commissioned music, not these placeholders (Q2).
+- The record-player loop (Higgsfield H6) isn't in the pack, so there's no slot drawn yet: `[TBC: H6 record player loop]`.
+- On phones the dial sits above the plate rather than overlapping its bottom edge as docs/04 suggests; a small layout change if wanted.
+- Real-device frame rate and audio need checking on a Mac and an iPhone (the cloud browser has no speakers or GPU).
+
+---
+
 ## Phase 2 · Image, "The viewfinder": done (29 Nov 2026), waiting for review
 
 ### What to look at (`npm run dev` → /#image, or the Vercel preview of the `phase-2` branch)
