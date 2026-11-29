@@ -263,7 +263,7 @@ function heroAndStory(): string {
     'data-ak-golden': `${gen}/golden-1926.webp`,
     'data-ak-golden-anchor': '0.535 0.4373 0.0713',
     'data-ak-scene': imageSrc('image/image-01-dawn', 2560),
-    'data-ak-scene-depth': `${gen}/dawn-depth.png`,
+    'data-ak-scene-depth': '/assets/gen/depth/dawn.png',
     'data-ak-scene-alt': `${gen}/btl-2560.webp`,
     'data-ak-scene-alt-depth': `${gen}/btl-depth.png`,
   };
