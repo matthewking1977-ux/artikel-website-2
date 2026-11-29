@@ -145,3 +145,301 @@
     justify-self: start;
   }
 }
+
+/* ---- Phase 2: the pinned viewfinder (src/modules/image). Only with .is-vf, which the module
+   adds when WebGL2 is available and motion is allowed. ---- */
+.chapter--image.is-vf {
+  padding-block: 0;
+  height: 670svh;
+  background: #050807;
+}
+.is-vf > .wrap {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-width: none;
+  padding: 0;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .is-vf > .wrap {
+    cursor: auto;
+  }
+}
+.vf-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out, ease-out);
+}
+.vf-canvas.is-ready {
+  opacity: 1;
+}
+.vf-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(5 8 7 / 0.78), rgb(5 8 7 / 0) 46%),
+    linear-gradient(180deg, rgb(5 8 7 / 0.55), rgb(5 8 7 / 0) 22%);
+}
+.vf-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgb(5 8 7 / 0.72);
+  opacity: 0;
+}
+.is-vf .chapter__head {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--nav-h, 72px) + 8px);
+  left: var(--gutter);
+  right: var(--gutter);
+  margin: 0;
+  cursor: auto;
+}
+.is-vf .frames {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  margin: 0;
+  pointer-events: none;
+}
+.is-vf .frame,
+.is-vf .frame[data-active] {
+  position: static;
+  cursor: none;
+}
+.is-vf .frame .frame__media {
+  display: none;
+}
+.is-vf .frame figure,
+.is-vf .frame[data-active] figure {
+  position: static;
+  display: block;
+  margin: 0;
+}
+.is-vf .frame .frame__caption,
+.is-vf .frame[data-active] .frame__caption {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(96px, 12svh, 140px);
+  display: grid;
+  grid-template-columns: minmax(0, 36rem);
+  gap: 6px;
+  padding: 0;
+  visibility: hidden;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.is-vf .frame .frame__line,
+.is-vf .frame .frame__readout {
+  display: block;
+}
+.is-vf .frame .frame__line {
+  font-size: var(--t-h2);
+}
+.is-vf .frame .frame__time .frame__hour {
+  display: inline;
+}
+.is-vf .frame .frame__readout {
+  color: rgb(243 239 230 / 0.72);
+}
+.is-vf .chapter-word {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(48px, 10svh, 120px);
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.vf-roll-line {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  top: 36svh;
+  max-width: 28rem;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.vf-hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  margin: 0;
+  color: rgb(243 239 230 / 0.7);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.vf-hint[hidden] {
+  display: none;
+}
+
+/* Your roll: up to six 3:2 thumbnails, 48 px tall */
+.vf-roll {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter);
+  bottom: 24px;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.vf-roll li {
+  width: 72px;
+  height: 48px;
+  outline: 1px solid rgb(243 239 230 / 0.35);
+  outline-offset: 2px;
+  animation: vf-drop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.vf-roll canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes vf-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.4);
+  }
+}
+
+/* The viewfinder itself (src/modules/cursor) */
+.vf {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 80px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  color: #f3efe6;
+}
+.vf.is-on {
+  opacity: 1;
+}
+.vf.is-hidden {
+  opacity: 0;
+}
+.vf__frame {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.vf.is-locked .vf__frame {
+  transform: scale(0.94);
+}
+.vf__brackets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.vf__brackets path {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.5));
+}
+.vf__af {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1.5px solid currentColor;
+  border-radius: 1px;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.vf.is-locked .vf__af {
+  border-color: var(--accent, #c9a36a);
+  transform: scale(1.3);
+}
+.vf__blink {
+  position: absolute;
+  inset: 0;
+  background: #050807;
+  opacity: 0;
+}
+.vf.is-blink .vf__blink {
+  animation: vf-blink 60ms steps(1, end);
+}
+@keyframes vf-blink {
+  from {
+    opacity: 1;
+  }
+}
+.vf__readout {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: pre;
+  color: rgb(243 239 230 / 0.9);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+.vf--fixed .vf__readout {
+  /* phones: the readout sits near the top of the stage, the frame stays centred */
+  top: calc(40px - 50svh + var(--nav-h, 64px) + 150px);
+}
+@media (max-width: 767px) {
+  .chapter--image.is-vf {
+    height: 640svh;
+  }
+  .is-vf .frame .frame__caption,
+  .is-vf .frame[data-active] .frame__caption {
+    bottom: 96px;
+  }
+  .is-vf .frame .frame__line {
+    font-size: var(--t-h3);
+  }
+  .vf-roll {
+    left: var(--gutter);
+    right: auto;
+  }
+  .vf-hint {
+    bottom: auto;
+    top: calc(50% + 56px);
+  }
+}
+/* Over a bright frame, light text with a soft shadow keeps AA contrast */
+.is-vf .frame .frame__time,
+.is-vf .chapter-mark,
+.is-vf .chip {
+  color: #f3efe6;
+  text-shadow: 0 1px 8px rgb(5 8 7 / 0.7);
+}
+.is-vf .frame .frame__line,
+.is-vf .frame .frame__readout,
+.vf-roll-line,
+.vf-hint {
+  text-shadow: 0 1px 12px rgb(5 8 7 / 0.6);
+}
+.vf-roll-line {
+  right: var(--gutter);
+}

@@ -53,6 +53,40 @@ export function playHour(_h: Hour): void {
 export function setDucked(_d: boolean): void {
   /* Phase 3 */
 }
+let sfxCtx: AudioContext | null = null;
+/**
+ * A camera shutter, synthesised (no audio files are supplied yet: /audio/sfx/shutter replaces it
+ * in Phase 3). Plays only when sound is on; call it from a user gesture.
+ */
+export function shutter(): void {
+  if (!on) return;
+  try {
+    sfxCtx ??= new AudioContext();
+    const ctx = sfxCtx;
+    if (ctx.state === 'suspended') void ctx.resume();
+    const click = (at: number, gain: number, dur: number, freq: number) => {
+      const len = Math.ceil(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = freq;
+      bp.Q.value = 1.2;
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(ctx.currentTime + at);
+    };
+    click(0, 0.35, 0.03, 3200); // first curtain
+    click(0.055, 0.28, 0.04, 2200); // second curtain
+  } catch {
+    /* no Web Audio: silent */
+  }
+}
+
 export function analyser(): AnalyserNode | null {
   return null;
 }
