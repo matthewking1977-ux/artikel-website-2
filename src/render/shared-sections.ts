@@ -115,9 +115,14 @@ function epNo(n: number): string {
   return `Ep. ${String(n).padStart(2, '0')}`;
 }
 
-function episodeCard(e: Episode): string {
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** One rail card. Its data attributes are what the voice-rail module copies into the player. */
+function episodeCard(e: Episode, current: boolean): string {
   return `<li class="ep-card">
-<a class="ep-card__link" href="#ep-${String(e.number).padStart(2, '0')}" data-ak-episode="${esc(e['youtube-id'])}">
+<a class="ep-card__link" href="#ep-${pad(e.number)}" id="ep-${pad(e.number)}" data-ak-episode${current ? ' aria-current="true"' : ''}
+ data-ak-ep-no="${esc(epNo(e.number))}" data-ak-ep-guest="${esc(e.guest)}" data-ak-ep-role="${esc(e['guest-role'])}"
+ data-ak-ep-date="${esc(e.published)}" data-ak-ep-duration="${esc(e.duration)}" data-ak-ep-youtube="${esc(e['youtube-id'])}">
 ${tone('episode thumbnail', { ratio: '16/9', tone: 2 })}
 <p class="label ep-card__no tnum">${epNo(e.number)}</p>
 <h3 class="ep-card__title">${cms(e.name)}</h3>
@@ -130,10 +135,10 @@ export function voiceSection(): string {
   const items = SHOW_PLACEHOLDERS ? episodes.items : episodes.items.filter((e) => !isTbc(e.name));
   if (!items.length) return '';
   const featured = items.find((e) => e.featured) ?? items[0];
-  const rest = items.filter((e) => e !== featured);
   const platforms = copy.voice.platforms
     .map((p) => `<li><a class="link" href="#" target="_blank" rel="noopener">${esc(p)}${external()}</a></li>`)
     .join('');
+  const yt = featured['youtube-id'];
   return `<section class="voice section" id="voice" data-ak-module="voice-rail" data-theme="bone" aria-labelledby="voice-title">
 <div class="wrap">
 <header class="voice__head">
@@ -141,20 +146,20 @@ export function voiceSection(): string {
 <h2 class="t-h2" id="voice-title">${esc(copy.voice.title)}</h2>
 <p class="voice__body">${esc(copy.voice.body)}</p>
 </header>
-<div class="voice__featured">
-<div class="voice__player">
+<div class="voice__featured" aria-live="polite">
+<div class="voice__player" data-ak-player>
 ${tone('featured episode (Q8)', { ratio: '16/9', tone: 2 })}
-<button type="button" class="play" aria-label="Play ${esc(epNo(featured.number))}" disabled><span class="play__icon" aria-hidden="true"></span></button>
+<button type="button" class="play" data-ak-play aria-label="Play ${esc(epNo(featured.number))}"${isTbc(yt) ? ' disabled' : ''}><span class="play__icon" aria-hidden="true"></span></button>
 </div>
 <div class="voice__meta">
-<p class="label tnum">${epNo(featured.number)}</p>
-<h3 class="t-h3">${cms(featured.name)}</h3>
-<p>${cms(featured.guest)}, ${cms(featured['guest-role'])}</p>
-<p class="label tnum">${cms(featured.published)} · ${cms(featured.duration)}</p>
+<p class="label tnum" data-ak-ep="no">${epNo(featured.number)}</p>
+<h3 class="t-h3" data-ak-ep="title">${cms(featured.name)}</h3>
+<p><span data-ak-ep="guest">${cms(featured.guest)}</span>, <span data-ak-ep="role">${cms(featured['guest-role'])}</span></p>
+<p class="label tnum"><span data-ak-ep="date">${cms(featured.published)}</span> · <span data-ak-ep="duration">${cms(featured.duration)}</span></p>
 <div class="voice__listen"><p class="label">${esc(copy.voice.listen)}</p><ul class="voice__platforms">${platforms}</ul></div>
 </div>
 </div>
-<ul class="voice__rail" aria-label="Episodes" data-ak-cursor="drag">${rest.map(episodeCard).join('')}</ul>
+<ul class="voice__rail" aria-label="Episodes" data-ak-cursor="drag" data-ak-rail>${items.map((e) => episodeCard(e, e === featured)).join('')}</ul>
 <ul class="voice__more label">
 <li><a class="link" href="#">${esc(copy.voice.table)} ${arrow()}</a></li>
 <li><a class="link" href="#">${esc(copy.voice.books)} ${arrow()}</a></li>

@@ -1,0 +1,85 @@
+/* Sound invite: replaces the preloader. A quiet note at the foot of the screen. */
+.sound-invite {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid var(--ak-line-dark);
+  border-radius: 999px;
+  background: rgb(10 18 14 / 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ak-bone);
+  font-size: var(--t-small);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.sound-invite[hidden] {
+  display: none;
+}
+.sound-invite.is-shown {
+  opacity: 1;
+  transform: none;
+}
+.sound-invite__text {
+  margin: 0;
+  line-height: 1.3;
+}
+.sound-invite__on {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: var(--ak-bone);
+  color: var(--ak-night);
+  font-size: var(--t-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sound-invite__on .sound-pill__bars i {
+  height: 4px;
+}
+.sound-invite__on[aria-pressed='true'] .sound-pill__bars i {
+  background: var(--ak-copper);
+}
+.sound-invite__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ak-stone);
+}
+.sound-invite__close:hover {
+  color: var(--ak-bone);
+}
+@media (max-width: 479px) {
+  .sound-invite {
+    gap: 10px;
+    padding-left: 16px;
+  }
+  .sound-invite__text {
+    font-size: var(--t-label);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-invite {
+    transition: opacity 0.01s;
+    transform: none;
+  }
+}
