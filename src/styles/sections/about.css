@@ -181,3 +181,42 @@
   gap: 8px;
   margin-top: 16px;
 }
+
+/* Reveals (src/ui/reveal.ts): only with JS and motion allowed */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-ak-reveal] {
+    transition:
+      opacity 1s var(--ease-out) var(--d, 0s),
+      transform 1s var(--ease-out) var(--d, 0s),
+      clip-path 1.4s var(--ease-out) var(--d, 0s);
+  }
+  .js [data-ak-reveal]:not(.is-in) {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  .js [data-ak-reveal='image'] {
+    clip-path: inset(0 0 0 0);
+  }
+  .js [data-ak-reveal='image']:not(.is-in) {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+/* The team (optional; rendered only when the Team collection has entries) */
+.team__grid {
+  display: grid;
+  gap: 40px var(--gutter);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  margin-top: 40px;
+  list-style: none;
+  padding: 0;
+}
+.team__person {
+  display: grid;
+  gap: 8px;
+}
+.team__person .label {
+  color: var(--muted);
+}

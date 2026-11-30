@@ -182,6 +182,7 @@ export const copy = {
     leadershipLabel: 'Leadership', // docs/06
     leaderName: 'Marc Cox', // docs/06
     leaderRole: 'Brand Director & Partner', // docs/06
+    teamLabel: 'The team', // docs/06 §3
     practiceLabel: 'The practice', // [UI]
     contactLabel: 'Contact', // [UI]
     copy: 'Copy', // [UI]
