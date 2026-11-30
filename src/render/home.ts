@@ -1,5 +1,5 @@
 import { copy } from './copy';
-import { arrow, chapterMark, chapterWord, frame, hourChips, hours, regCard } from './components';
+import { arrow, chapterMark, chapterWord, clock, frame, hourChips, hours, logo, regCard } from './components';
 import { em, esc, picture, refKey, imageSrc } from './util';
 import { programmeCard, archiveList, saidOfUs, voiceSection, featuredExhibition } from './shared-sections';
 import microtext from '../../content/stay-microtext.json';
@@ -190,18 +190,27 @@ ${chapterWord('stay', copy.stay.word, copy.stay.def, copy.stay.services, `<p cla
 }
 
 function checkin(): string {
-  return `<section class="checkin" id="checkin" data-ak-module="checkin" data-theme="dark" aria-labelledby="checkin-title" tabindex="-1">
+  // Static first: doors ajar over warm light, the title, then the card. With JS on wide screens
+  // (src/modules/checkin) the stage pins for the door scrub and the card rises into the opening.
+  return `<section class="checkin" id="checkin" data-ak-module="checkin" data-theme="dark" aria-labelledby="checkin-title" tabindex="-1" data-ak-close-label="${esc(copy.nav.close)}">
+<div class="checkin__pin">
+<div class="checkin__stage">
 <div class="checkin__doors" aria-hidden="true">
 <div class="checkin__light"></div>
 <div class="door door--l"><span class="door__glass"></span><span class="door__handle"></span></div>
 <div class="door door--r"><span class="door__glass"></span><span class="door__handle"></span></div>
+<div class="checkin__flood"></div>
 </div>
-<div class="wrap checkin__inner">
-<header class="checkin__head">
+<header class="wrap checkin__head">
 <h2 class="t-display" id="checkin-title">${esc(copy.checkin.title)}</h2>
 <p class="t-lead">${esc(copy.checkin.intro)}</p>
+<button type="button" class="btn btn--primary checkin__open js-only" data-ak-checkin-open aria-haspopup="dialog"><span>${esc(copy.checkin.submit)}</span></button>
 </header>
+</div>
+<div class="checkin__spacer" aria-hidden="true"></div>
+<div class="wrap checkin__card" data-ak-checkin-card>
 ${regCard('checkin')}
+</div>
 </div>
 </section>`;
 }
@@ -285,8 +294,26 @@ ${story()}
 </div>`;
 }
 
+/**
+ * The preloader (docs/04 §0): first visit per session only, never without JS or under reduced
+ * motion (an inline script in index.html adds .ak-preload). The two buttons are the gesture that
+ * can unlock sound.
+ */
+function preloader(): string {
+  return `<div class="preloader js-only" data-ak-preloader role="dialog" aria-modal="true" aria-label="artikel:">
+${logo('preloader__logo')}
+<span class="preloader__line" aria-hidden="true"><span data-ak-preload-bar></span></span>
+<p class="preloader__clock label">${esc(copy.pre.clock)}<span aria-hidden="true"> · </span>${clock('preloader__time')}</p>
+<div class="preloader__enter">
+<button type="button" class="preloader__btn" data-ak-enter="sound">${esc(copy.pre.enterSound)}</button>
+<button type="button" class="preloader__btn" data-ak-enter="quiet">${esc(copy.pre.enterQuiet)}</button>
+</div>
+</div>`;
+}
+
 export function renderHome(): string {
   const main = [
+    preloader(),
     heroAndStory(),
     image(),
     sound(),

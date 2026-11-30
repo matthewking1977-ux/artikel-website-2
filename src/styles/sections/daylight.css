@@ -300,3 +300,30 @@
 .said__note {
   margin-top: 24px;
 }
+
+/* The Voice: the playing card, dragging, the loaded player */
+.ep-card__link[aria-current='true'] .tone {
+  outline: 2px solid var(--ak-copper);
+  outline-offset: 4px;
+}
+.ep-card__link[aria-current='true'] .ep-card__no::after {
+  content: ' ·  ●' / '';
+  color: var(--ak-copper);
+}
+.voice__rail {
+  padding-top: 8px; /* room for the playing card's outline */
+}
+.voice__rail.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+.voice__rail.is-dragging a {
+  pointer-events: none;
+}
+.voice__iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}

@@ -1,20 +1,31 @@
-/* Ready to check in? Static layout: placeholder doors (two dark panels over warm light) until
-   the Higgsfield H7 frame sequence lands; Phase 5 adds the pinned door scrub. */
+/* 05 Ready to check in? (docs/04 §5).
+   Static (no JS, reduced motion): doors ajar over warm light, the title, then the card.
+   Pinned (src/modules/checkin, wide screens): the stage sticks while the doors swing open with
+   scroll (--open 0 → 1), warm light floods out, and the card rises into the opening.
+   Placeholder doors (two dark bronze-and-glass panels) until the Higgsfield H7 frames land. */
 .checkin {
+  --open: 0.35;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   padding-block: calc(var(--section-pad) + 20px) var(--section-pad);
   background: radial-gradient(70% 60% at 50% 30%, #3a2414, var(--ak-night) 70%);
+  overflow: clip;
+}
+.checkin__stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-height: min(80svh, 820px);
+  padding-top: 8vh;
 }
 .checkin__doors {
   position: absolute;
-  inset: 0 0 auto;
-  height: min(100%, 1100px);
+  inset: 0;
   z-index: -1;
   display: flex;
   justify-content: center;
-  perspective: 1400px;
+  align-items: stretch;
+  perspective: 1600px;
 }
 .checkin__light {
   position: absolute;
@@ -22,30 +33,44 @@
   margin-inline: -24vw;
   background: radial-gradient(
     60% 80% at 50% 40%,
-    rgb(240 170 100 / 0.55),
-    rgb(184 115 51 / 0.2) 50%,
+    rgb(240 170 100 / 0.6),
+    rgb(184 115 51 / 0.22) 50%,
     transparent 75%
   );
-  filter: blur(10px);
+  opacity: calc(0.45 + var(--open) * 0.55);
+}
+/* warm light flooding out of the open doors: 0 → 0.35 with a copper tint */
+.checkin__flood {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    80% 70% at 50% 45%,
+    rgb(240 170 100 / 1),
+    rgb(184 115 51 / 0.6) 45%,
+    transparent 80%
+  );
+  opacity: calc(var(--open) * 0.35);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 .door {
   position: relative;
-  top: 6%;
-  width: min(22vw, 300px);
-  height: 92%;
+  margin-top: 6vh;
+  width: min(24vw, 320px);
+  height: calc(100% - 6vh);
   background: linear-gradient(90deg, #120c08, #24180f 50%, #120c08);
   box-shadow:
     inset 0 0 0 6px #3b2817,
     inset 0 0 0 8px #6b4a2a;
+  will-change: transform;
 }
 .door--l {
-  transform: rotateY(28deg);
   transform-origin: left;
-  margin-right: 14vw;
+  transform: rotateY(calc(var(--open) * 80deg));
 }
 .door--r {
-  transform: rotateY(-28deg);
   transform-origin: right;
+  transform: rotateY(calc(var(--open) * -80deg));
 }
 .door__glass {
   position: absolute;
@@ -66,28 +91,109 @@
 .door--r .door__handle {
   left: 10%;
 }
-.checkin__inner {
-  display: grid;
-  justify-items: center;
-  gap: clamp(32px, 5vw, 64px);
-  text-align: center;
-}
 .checkin__head {
   display: grid;
   gap: 18px;
   justify-items: center;
+  align-content: center;
+  text-align: center;
 }
 .checkin__head h2 {
   text-shadow: 0 2px 40px rgb(10 18 14 / 0.6);
 }
+.checkin__open {
+  display: none;
+}
+.checkin__card {
+  display: grid;
+  justify-items: center;
+  margin-top: clamp(32px, 5vw, 64px);
+}
 .checkin .regcard {
   text-align: left;
 }
+
+/* ---- pinned (wide screens, motion allowed) ---- */
+.checkin.is-pinned {
+  padding-block: 0 var(--section-pad);
+}
+.checkin.is-pinned .checkin__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+  padding-top: 0;
+}
+.checkin.is-pinned .checkin__head {
+  height: 100svh;
+  padding-bottom: 6vh;
+  opacity: calc(1 - max(0, var(--open) - 0.6) * 2.5);
+}
+.checkin.is-pinned .checkin__spacer {
+  height: 150svh; /* with the 100 vh stage: the 250 vh sequence */
+}
+.checkin.is-pinned .checkin__card {
+  position: relative;
+  z-index: 2;
+  margin-top: -70svh;
+  opacity: 0;
+  transform: translateY(30%);
+  transition:
+    opacity 1.2s var(--ease-out),
+    transform 1.2s var(--ease-out);
+}
+.checkin.is-pinned.is-arrived .checkin__card {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- phones: a still door, the title and a button that opens the card as a sheet ---- */
 @media (max-width: 767px) {
   .door {
     width: 30vw;
   }
-  .door--l {
-    margin-right: 10vw;
+  .checkin.has-sheet-card .checkin__open {
+    display: inline-flex;
+  }
+  .checkin.has-sheet-card .checkin__card {
+    display: none;
+  }
+}
+.checkin-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(env(safe-area-inset-top) + 64px) 12px calc(env(safe-area-inset-bottom) + 24px);
+  background: rgb(10 18 14 / 0.94);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+.checkin-sheet.is-open {
+  opacity: 1;
+  transform: none;
+}
+.checkin-sheet .regcard {
+  margin-inline: auto;
+}
+.checkin-sheet__close {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(243 239 230 / 0.5);
+  border-radius: 999px;
+  background: rgb(10 18 14 / 0.7);
+  color: var(--ak-bone);
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkin-sheet {
+    transition: none;
   }
 }

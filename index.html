@@ -15,6 +15,18 @@
     <link rel="preload" href="/fonts/ArchivoSemiExpanded.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       document.documentElement.classList.replace('no-js', 'js');
+      // the preloader: first visit per session, not under reduced motion, not for bots (?preload forces it)
+      try {
+        var force = /[?&]preload\b/.test(location.search);
+        if (
+          force ||
+          (!sessionStorage.getItem('ak:entered') &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            !navigator.webdriver &&
+            !/bot|crawl|spider|lighthouse/i.test(navigator.userAgent))
+        )
+          document.documentElement.classList.add('ak-preload');
+      } catch (e) {}
     </script>
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="module" src="/src/main.ts"></script>

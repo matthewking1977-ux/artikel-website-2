@@ -8,6 +8,7 @@
 @import './components/forms.css';
 @import './components/footer.css';
 @import './components/loupe.css';
+@import './components/preloader.css';
 @import './sections/hero.css';
 @import './sections/story.css';
 @import './sections/image.css';
