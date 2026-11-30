@@ -97,10 +97,27 @@
   }
 }
 .loupe-sheet__print {
+  position: relative;
   width: 100%;
   aspect-ratio: 780 / 1000;
+  color: var(--ak-bone);
+}
+/* shown straight away; replaced by the real text (print.svg) once it has loaded, which stays
+   sharp at any zoom */
+.loupe-sheet__bitmap {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
   -webkit-mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
   mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
+}
+.loupe-sheet__print .print-svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.loupe-sheet__print.has-vector .loupe-sheet__bitmap {
+  visibility: hidden;
 }
 /* the soft glow that separates the print from busy textures: a gradient, not a filter */
 .stay__print::before {
@@ -275,14 +292,16 @@
 /* Touch: a clear badge on the print saying it opens. The whole print is the tap target. */
 .stay__tap {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 6%;
   z-index: 3;
-  transform: translateX(-50%);
+  width: max-content;
+  margin-inline: auto;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 22px 0 18px;
   border: 1px solid rgb(243 239 230 / 0.55);
   border-radius: 999px;
   background: rgb(10 18 14 / 0.7);

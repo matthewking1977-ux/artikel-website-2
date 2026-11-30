@@ -368,17 +368,34 @@ export function openSheet(
   let s = 1,
     px = 0,
     py = 0;
+  // During a gesture the zoom is a transform (cheap, but the browser stretches the last raster,
+  // so text goes soft). A moment after it ends, the zoom is "committed": the stage is laid out at
+  // its zoomed size and drawn once, sharp, at that size.
+  let committed = 1;
+  let base = 0;
+  let commitTimer = 0;
+  const commit = () => {
+    if (!base) base = stage.offsetWidth;
+    if (Math.abs(s - committed) < 0.01) return;
+    committed = s;
+    stage.style.width = `${base * s}px`;
+    apply();
+  };
+  const settle = () => {
+    clearTimeout(commitTimer);
+    commitTimer = window.setTimeout(commit, 220);
+  };
   const apply = () => {
     const vw = view.clientWidth,
       vh = view.clientHeight;
-    const cw = stage.offsetWidth * s,
-      ch = stage.offsetHeight * s;
+    const cw = (stage.offsetWidth * s) / committed,
+      ch = (stage.offsetHeight * s) / committed;
     // keep the print on screen
     const mx = Math.max(0, (cw - vw) / 2 + 40),
       my = Math.max(0, (ch - vh) / 2 + 40);
     px = Math.min(mx, Math.max(-mx, px));
     py = Math.min(my, Math.max(-my, py));
-    stage.style.transform = `translate(-50%, -50%) translate3d(${px}px, ${py}px, 0) scale(${s})`;
+    stage.style.transform = `translate(-50%, -50%) translate3d(${px}px, ${py}px, 0) scale(${(s / committed).toFixed(4)})`;
   };
   apply();
 
@@ -418,12 +435,14 @@ export function openSheet(
   const onUp = (e: PointerEvent) => {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
+    if (!pts.size) settle();
   };
   const onWheel = (e: WheelEvent) => {
     // trackpads and mice inside the sheet (which the user opened on purpose)
     e.preventDefault();
     s = Math.min(max, Math.max(1, s * Math.exp(-e.deltaY * 0.002)));
     apply();
+    settle();
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') close();
@@ -439,13 +458,21 @@ export function openSheet(
   view.addEventListener('wheel', onWheel, { passive: false });
   sheet.addEventListener('keydown', onKey);
   btn.addEventListener('click', () => close());
-  const onResize = () => apply();
+  const onResize = () => {
+    // the base size follows the screen: drop the committed size and lay out again
+    committed = 1;
+    base = 0;
+    stage.style.width = '';
+    apply();
+    settle();
+  };
   window.addEventListener('resize', onResize);
 
   let closed = false;
   function close() {
     if (closed) return;
     closed = true;
+    clearTimeout(commitTimer);
     window.removeEventListener('resize', onResize);
     document.documentElement.classList.remove('has-sheet');
     sheet.classList.remove('is-open');
@@ -457,6 +484,7 @@ export function openSheet(
       zoom: (z: number) => {
         s = z;
         apply();
+        settle();
       },
     };
   return close;

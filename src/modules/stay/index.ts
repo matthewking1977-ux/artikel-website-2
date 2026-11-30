@@ -120,6 +120,8 @@ export function init(root: HTMLElement): () => void {
     return t && img ? { src: img.currentSrc || img.src, rect: t.getBoundingClientRect(), img } : null;
   };
   const HI_RES = '/assets/gen/print/print-3200.webp';
+  const VECTOR = '/assets/gen/print/print.svg';
+  let vectorSvg: Promise<string> | null = null;
   const printAlpha = () => Number(getComputedStyle(print!).opacity) || 1;
   if (print) {
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -139,10 +141,19 @@ export function init(root: HTMLElement): () => void {
     } else {
       let closeSheet: (() => void) | null = null;
       const open = () => {
+        // the sheet is a night backdrop, so the print is always bone there, whatever the hour
         const big = document.createElement('div');
         big.className = 'loupe-sheet__print';
-        // the sheet is a night backdrop, so the print is always bone there, whatever the hour
-        big.style.backgroundColor = '#f3efe6';
+        big.innerHTML = '<div class="loupe-sheet__bitmap"></div>';
+        // the real text for sharp zooming: the same SVG the bitmaps are baked from
+        vectorSvg ??= fetch(VECTOR)
+          .then((r) => (r.ok ? r.text() : ''))
+          .catch(() => '');
+        void vectorSvg.then((svg) => {
+          if (!svg || !big.isConnected) return;
+          big.insertAdjacentHTML('beforeend', svg);
+          big.classList.add('has-vector');
+        });
         closeSheet = openSheet(print, {
           content: big,
           backdrop: activeTexture()?.src,

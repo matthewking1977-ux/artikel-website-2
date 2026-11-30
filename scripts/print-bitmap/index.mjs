@@ -3,9 +3,10 @@
 // The page tints them with a CSS mask (and the loupe on a canvas), so any hour colour is free.
 //   print-1200.webp  the print on the page (up to ~600 CSS px wide at DPR 2)
 //   print-3200.webp  the loupe and the phone sheet (long edge capped at 4096 px for iOS Safari)
+//   print.svg        the vector print itself, which the phone zoom view swaps in to stay sharp
 // Rendered in headless Chromium with the real brand font, after fonts load.
 //   npm run print-bitmap   (re-run after npm run fingerprint or a microtext change)
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -19,6 +20,11 @@ const vite = await createServer({ root: ROOT, server: { middlewareMode: true }, 
 const { fingerprintSvg } = await vite.ssrLoadModule('/src/render/print.ts');
 const svg = fingerprintSvg('fp');
 await vite.close();
+
+await mkdir(OUT, { recursive: true });
+// the vector print, for the phone zoom view (inline SVG, so it uses the page's own font)
+await writeFile(path.join(OUT, 'print.svg'), svg);
+console.log(`✓ public/assets/gen/print/print.svg ${(svg.length / 1024).toFixed(0)} KB`);
 
 const font = (await readFile(path.join(ROOT, 'public/fonts/ArchivoSemiExpanded.woff2'))).toString('base64');
 const browser = await chromium.launch();
