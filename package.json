@@ -13,17 +13,20 @@
     "brand": "node scripts/brand.mjs",
     "placeholders": "node scripts/placeholder-prints.mjs",
     "story-assets": "node scripts/story-assets.mjs",
-    "fingerprint": "echo \"Phase 4: scripts/fingerprint is not written yet\" && exit 1",
+    "fingerprint": "node scripts/fingerprint/index.mjs",
     "lint": "eslint . && prettier --check \"src/**/*.{ts,css}\" \"*.html\"",
     "format": "prettier --write \"src/**/*.{ts,css}\" \"*.html\"",
     "typecheck": "tsc --noEmit",
-    "audio": "bash scripts/audio.sh"
+    "audio": "bash scripts/audio.sh",
+    "print-bitmap": "node scripts/print-bitmap/index.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "d3-contour": "^4.0.2",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
+    "playwright": "^1.63.0",
     "prettier": "^3.10.1",
     "sharp": "^0.35.5",
     "typescript": "^6.0.3",

@@ -4,13 +4,13 @@
   --print-color: #1c2420;
   --print-opacity: 0.88;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip; /* not hidden: hidden would stop the pinned stage from sticking */
 }
 .stay__textures {
   position: absolute;
   inset: 0 0 auto;
   height: 100%;
-  z-index: -1;
+  z-index: -2; /* under the legibility shade (.stay__sticky::before, z -1) */
 }
 .stay__texture {
   position: absolute;
@@ -30,7 +30,11 @@
   height: 100%;
   object-fit: cover;
 }
-.chapter--stay::before {
+.stay__sticky {
+  position: relative;
+  isolation: isolate;
+}
+.stay__sticky::before {
   /* keeps the text legible on the paler textures */
   content: '';
   position: absolute;
@@ -67,13 +71,64 @@
   justify-self: center;
   align-self: center;
   position: relative;
-  width: min(78svh, 86vw);
-  color: var(--print-color);
+  width: min(78svh * 0.78, 86vw);
+  aspect-ratio: 780 / 1000;
   opacity: var(--print-opacity);
-  transition:
-    color var(--dur-hour) var(--ease-inout),
-    opacity var(--dur-hour) var(--ease-inout);
-  filter: drop-shadow(0 0 40px var(--print-glow, rgb(243 239 230 / 0.35)));
+}
+/* The print is a pre-baked white-on-transparent bitmap of the SVG microtext (npm run
+   print-bitmap) used as a mask over a flat colour, so it never repaints ~20,000 glyphs. Two
+   layers: on an hour change the module tints the hidden one and crossfades it in on top
+   (opacity only, on the compositor). */
+.print-tint {
+  position: absolute;
+  inset: 0;
+  background-color: var(--print-color);
+  -webkit-mask: url('/assets/gen/print/print-1200.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/gen/print/print-1200.webp') center / 100% 100% no-repeat;
+  transition: opacity 0.6s var(--ease-inout);
+  will-change: opacity;
+}
+.print-tint + .print-tint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .print-tint {
+    transition: none;
+  }
+}
+.loupe-sheet__print {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 780 / 1000;
+  color: var(--ak-bone);
+}
+/* shown straight away; replaced by the real text (print.svg) once it has loaded, which stays
+   sharp at any zoom */
+.loupe-sheet__bitmap {
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
+}
+.loupe-sheet__print .print-svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.loupe-sheet__print.has-vector .loupe-sheet__bitmap {
+  visibility: hidden;
+}
+/* the soft glow that separates the print from busy textures: a gradient, not a filter */
+.stay__print::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--print-glow, rgb(243 239 230 / 0.35)), transparent);
+  opacity: 0.9;
+  pointer-events: none;
 }
 .stay__print:focus-visible {
   outline-offset: 8px;
@@ -91,16 +146,24 @@
   .stay__print {
     grid-column: 2;
     grid-row: 1 / 3;
-    width: min(74svh, 46vw);
+    width: min(76svh * 0.78, 40vw);
   }
   .stay__bottom {
     grid-column: 1 / -1;
   }
 }
 .print-svg {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 400 / 420;
+  aspect-ratio: 780 / 1000;
+  overflow: visible;
+}
+.print-svg__text {
+  fill: currentColor;
+  font-family: var(--ak-font-text);
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .print-svg__note {
   display: block;
@@ -155,4 +218,136 @@
 .stay__close-line {
   max-width: 44ch;
   color: rgb(243 239 230 / 0.85);
+}
+
+/* Phase 4: pinned hours (src/modules/stay). 100 vh per hour. */
+.chapter--stay.is-pinned .stay__pin {
+  height: 420svh; /* 70 vh per hour */
+}
+.chapter--stay.is-pinned .stay__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.chapter--stay.is-pinned .stay__stage {
+  height: 100svh;
+  min-height: 0;
+}
+/* the slow Ken Burns drift on the hour that is showing: large fine-pointer screens only, where
+   it composites cheaply; phones and tablets keep the texture still so scrolling stays smooth */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .chapter--stay.is-pinned .stay__texture img {
+    transform-origin: 50% 45%;
+  }
+  .chapter--stay.is-pinned .stay__texture[data-active] img {
+    animation: stay-drift 24s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+}
+.chapter--stay.is-pinned .stay__texture {
+  will-change: opacity;
+}
+@keyframes stay-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.stay__print[data-ak-cursor='loupe'] {
+  cursor: zoom-in;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stay__print.has-loupe {
+    cursor: none;
+  }
+}
+
+/* Phones and tablets: the pinned stage has to fit one screen, so the headline, the hint and the
+   hours stay in view and the print takes whatever height is left (its width follows). */
+@media (max-width: 1023px) {
+  .chapter--stay.is-pinned .stay__stage {
+    gap: 14px;
+    padding-top: calc(var(--nav-h) + 12px);
+    padding-bottom: 20px;
+  }
+  .chapter--stay.is-pinned .stay__hero {
+    max-width: 12ch;
+    font-size: clamp(2.25rem, 10vw, 3.5rem);
+  }
+  .chapter--stay.is-pinned .stay__print {
+    align-self: stretch;
+    width: auto;
+    height: 100%;
+    max-width: 86vw;
+    min-height: 0;
+  }
+  .chapter--stay.is-pinned .stay__bottom {
+    gap: 10px 24px;
+  }
+}
+
+/* Touch: a clear badge on the print saying it opens. The whole print is the tap target. */
+.stay__tap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  z-index: 3;
+  width: max-content;
+  margin-inline: auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px 0 18px;
+  border: 1px solid rgb(243 239 230 / 0.55);
+  border-radius: 999px;
+  background: rgb(10 18 14 / 0.7);
+  color: var(--ak-bone);
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .stay__tap.only-coarse {
+    display: inline-flex;
+  }
+  .stay__print {
+    cursor: pointer;
+  }
+}
+.stay__tap svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+/* Phones: the headline and hours sit over the texture rather than beside the print, so the
+   shade behind them is deeper (the pale midday marble otherwise washes them out). */
+@media (max-width: 1023px) {
+  .chapter--stay .stay__sticky::before {
+    background: linear-gradient(
+      0deg,
+      rgb(10 18 14 / 0.85),
+      rgb(10 18 14 / 0.35) 32%,
+      transparent 48%,
+      transparent 62%,
+      rgb(10 18 14 / 0.7)
+    );
+  }
+}
+@media (max-width: 1023px) {
+  /* the print fills most of a phone screen, so its glow would wash over the headline and hours */
+  .chapter--stay .stay__print::before {
+    inset: 4%;
+    opacity: 0.55;
+  }
+}
+/* Desktop: the headline sits on the left over the texture, so shade that side too (pale hours). */
+@media (min-width: 1024px) {
+  .chapter--stay .stay__sticky::before {
+    background:
+      linear-gradient(90deg, rgb(10 18 14 / 0.55), transparent 38%),
+      linear-gradient(0deg, rgb(10 18 14 / 0.75), transparent 35%, transparent 70%, rgb(10 18 14 / 0.6));
+  }
 }

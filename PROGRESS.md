@@ -1,5 +1,34 @@
 # PROGRESS
 
+## Phase 4 · Stay, "Every hotel has one": done (29 Nov 2026), waiting for review
+
+### What to look at (`npm run dev` → /#stay, or the Vercel preview of the `phase-4` branch)
+
+- **The fingerprint** (`scripts/fingerprint`, `npm run fingerprint`): procedural whorl, never traced. A ridge-phase field (elliptical distance from an off-centre core, aspect 0.78, arches below the core, low-frequency warp) → 81 iso-lines (d3-contour) clipped to the oval → 10 ridge endings and 4 forks → Chaikin ×2, RDP ε 0.4. Output: `src/modules/stay/fingerprint.svg.ts` plus a plain preview SVG (approved by Matt, 29 Nov).
+- **Ridges are text.** Each ridge over 40 px carries one microtext line on a `<textPath>`, repeated and fitted with `textLength`; lines go round the whorl so neighbours carry different hours. Shorter ridges are strokes. 3.2 px text at 1440 × 900. The same 48 lines are in a visually hidden list.
+- **Pinned 420 vh**, 70 vh per hour (was 100 vh; felt slow): textures crossfade over 1.8 s; a slow 24 s Ken Burns drift runs on large fine-pointer screens only; every hour's texture is decoded up front. The print takes each hour's explicit colour pair (no blend modes) with a soft glow (a radial gradient, not a filter) in the texture's average colour. On each hour change the print fades out, changes colour while invisible, and fades back in: opacity only, so the ~80 text paths never repaint mid-animation.
+- **Performance pass (after review: "slow and jerky")**: removed the drop-shadow filter and the colour transition on the text (both repainted every frame), dropped the drift on phones and tablets, shortened the pin. Phone-size scroll in headless Chromium now holds 60 fps. The nav clock and music follow the hour; chips scroll to their hour.
+- **Phones (after review: "I don't see how it works on mobile")**: the pinned stage now fits one screen (smaller headline; the print takes the height that's left), so the hours stay in view. A "Tap to look closely." badge with a magnifier icon sits on the print on touch screens; the zoom view shows "Pinch to zoom. Drag to move." until the first touch, and always shows the print in bone so it reads on the night backdrop. The bottom-corner hint is now desktop only.
+  - New UI string `stay.pinchHint` ("Pinch to zoom. Drag to move.") is mine and needs approval (copy.ts, marked [NEW]).
+- **Sharp zoom on phones** (Matt: text a little blurry): the zoom view shows the bitmap at once, then swaps in the real vector text (`public/assets/gen/print/print.svg`, 19 KB gzipped, written by `npm run print-bitmap`). Pinching is a cheap transform; 0.2 s after the fingers lift, the zoom is applied as real size so the text is redrawn sharp at that zoom. The tap badge is a little roomier (44 px tall, and it no longer clips on Safari).
+- **Legibility shade fixed**: the textures were painting over the shade meant to keep the headline and hours legible (both at z-index −1). Textures now sit under it; desktop also shades the headline side. This resolves the pale-texture (midday) headline contrast note.
+- **Second performance pass (after Matt's jank report)**: the cause was repainting the live SVG print (~20,000 glyphs on curved paths) on every colour change, plus a 4.5× DOM clone of it inside the loupe (~19 MP layer). Now:
+  - `npm run print-bitmap` (scripts/print-bitmap, Playwright + the real Archivo font) bakes the print into white-on-transparent bitmaps: `public/assets/gen/print/print-1200.webp` (364 KB) for the page and `print-3200.webp` (3195×4096, capped for iOS Safari, 1.4 MB) for the loupe and phone sheet. Re-run it after `npm run fingerprint` or a microtext change.
+  - The page shows the print as two flat-colour layers masked by the bitmap; an hour change tints the hidden layer and crossfades it in on top (opacity only, nothing repaints). Works with JS off (CSS mask). The words stay in the visually hidden list.
+  - The desktop loupe is a 240 px canvas: each frame draws the matching piece of the hour texture and of the high-res bitmap, tinted with source-in. The high-res bitmap decodes in idle time, never on pointer-enter. The follow easing is frame-rate independent (same feel at 60 and 120 Hz); `.loupe` has `will-change: transform`.
+  - The phone sheet shows the high-res bitmap instead of a clone.
+  - Headless Chromium at DPR 2 (software rendering, so absolute numbers are pessimistic): worst frame on scroll/chip changes 67–83 ms vs 50 ms with the print hidden, down from the report's 442–826 ms.
+- **The loupe** (shared `src/modules/loupe`, now with options; Stay uses its canvas paint mode): desktop glass lens 240 px, ×4.5, lerp 0.35, bone rim with a 0.6 px chromatic fringe, inner shadow, specular arc, the texture magnified ×1.6 behind; hides the cursor; shrinks away over 0.3 s. Keyboard: focus the print, L toggles, arrows move 24 px, Esc closes (checked). Phones: tap opens a full-screen sheet, pan and pinch ×1–×6, readable from ×3; Close button, Esc, focus returns. The exhibition contact sheet keeps its ×3 loupe.
+- **Reduced motion:** no pinning; chips swap the hour instantly; print and loupe still work (checked).
+- Lazy chunks: stay 1.8 KB, loupe 2.3 KB gzip. The fingerprint is inline SVG in the HTML (adds about 30 KB gzip to index.html), so there's no layout shift: the box is sized by aspect ratio before fonts load.
+
+### Notes
+
+- The microtext lines are `[NEW]` copy that still needs client approval (docs/07).
+- On the palest textures (dawn linen, morning cotton) the bone headline and chips are low-contrast against the fabric; that styling is from Phase 0, so I've left it as is for your eye. A slightly stronger top-left shade would fix it.
+
+---
+
 ## Phase 3 · Sound, "The plate": done (29 Nov 2026), waiting for review
 
 ### What to look at (`npm run dev` → /#sound, or the Vercel preview of the `phase-3` branch)

@@ -94,6 +94,7 @@ export const copy = {
     hero: 'Every hotel has one.', // [MK]
     instructionDesktop: 'Look closely.', // [NEW]
     instructionMobile: 'Tap to look closely.', // [NEW]
+    pinchHint: 'Pinch to zoom. Drag to move.', // [NEW] needs approval
     def: 'Testing the experience against the story.', // [C-POS]
     services: ['Unannounced mystery stays', 'Written report', 'Recommendations'], // [C-POS]
     close: "From across the room, a fingerprint. Up close, the hotel's own words. We read every one.", // [NEW]

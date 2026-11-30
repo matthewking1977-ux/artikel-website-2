@@ -3,7 +3,6 @@ import { arrow, chapterMark, chapterWord, frame, hourChips, hours, regCard } fro
 import { em, esc, picture, refKey, imageSrc } from './util';
 import { programmeCard, archiveList, saidOfUs, voiceSection, featuredExhibition } from './shared-sections';
 import microtext from '../../content/stay-microtext.json';
-import { placeholderPrint } from './placeholder-print';
 
 function hero(): string {
   return `<section class="hero" id="top" data-theme="dark" aria-labelledby="hero-title">
@@ -163,12 +162,15 @@ function stay(): string {
   const micro = hours
     .map((h) => (microtext.lines as Record<string, string[]>)[h.id].map((l) => `<li>${esc(l)}</li>`).join(''))
     .join('');
-  return `<section class="chapter chapter--stay" id="stay" data-ak-module="stay" data-theme="dark" aria-labelledby="stay-title">
+  return `<section class="chapter chapter--stay" id="stay" data-ak-module="stay" data-theme="dark" aria-labelledby="stay-title" data-ak-close-label="${esc(copy.nav.close)}" data-ak-pinch-hint="${esc(copy.stay.pinchHint)}">
+<div class="stay__pin">
+<div class="stay__sticky">
 <div class="stay__textures" aria-hidden="true">${textures}<div class="vignette"></div></div>
 <div class="stay__stage wrap">
 <div class="stay__top">${chapterMark(copy.stay.mark)}<p class="stay__hero t-display">${esc(copy.stay.hero)}</p></div>
 <div class="stay__print" data-ak-print-root data-ak-cursor="loupe" tabindex="0" role="img" aria-label="${esc(copy.stay.aria)}">
-${placeholderPrint()}
+<div class="print-tint" aria-hidden="true"></div><div class="print-tint" aria-hidden="true"></div>
+<span class="stay__tap label only-coarse" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>${esc(copy.stay.instructionMobile)}</span>
 </div>
 <ul class="sr-only" aria-label="The words on the fingerprint">${micro}</ul>
 <div class="stay__bottom">
@@ -176,9 +178,9 @@ ${placeholderPrint()}
 ${hourChips('stay', 'Hour of the day')}
 <ul class="stay__lines" data-ak-hour-panels>${lines}</ul>
 </div>
-<p class="stay__instruction label"><span class="only-fine">${esc(copy.stay.instructionDesktop)}</span><span class="only-coarse">${esc(
-    copy.stay.instructionMobile,
-  )}</span></p>
+<p class="stay__instruction label only-fine">${esc(copy.stay.instructionDesktop)}</p>
+</div>
+</div>
 </div>
 </div>
 <div class="wrap stay__close">
