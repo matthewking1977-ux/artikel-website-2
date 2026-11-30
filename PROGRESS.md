@@ -2,6 +2,11 @@
 
 ## Phase 5 · Check-in and the rest of the home page: done (30 Nov 2026), waiting for review
 
+**Review changes (30 Nov, Matt):**
+- Preloader removed. The page opens straight away; a small bar at the foot offers sound ("Turn it on. We'll keep it low." + Sound on + close). Answered once, remembered in `localStorage` `ak:sound-invite`.
+- Check-in doors are now a real photograph (Unsplash, Daniel Romero, VitXrx5ajeQ, Unsplash licence; source in `assets-src/ref/checkin/`). The two leaves are cut from the same photo in CSS and swing open on their hinges; warm light spills over the threshold. The transom sign is dimmed. H7 (Higgsfield) is no longer needed for this section.
+- Phones get the same pinned door sequence (100 vh of scroll) with the card inline; the pop-up sheet is gone.
+
 What to look at (`npm run dev`, home page):
 - **Preloader** (docs/04 §0, `src/modules/preloader`): first visit per session only (`sessionStorage 'ak:entered'`), never with reduced motion, without JS or for bots. Add `?preload` to the URL to see it again. Wordmark, a 120 px copper hairline that fills as fonts, the first hero image and the page load finish, the live clock ("Dubai · 09:44 · Morning"), then **Enter with sound** / **Enter in silence**, by 2.5 s at the latest. "With sound" turns sound on inside the click. The curtain rises (clip-path, 1.2 s). Focus stays on the two buttons while it's up.
 - **Ready to check in?** (docs/04 §5, `src/modules/checkin`): on screens 768 px and wider the stage pins for 250 vh. The first 150 vh swing the doors open (`--open` 0 → 1), the warm light grows and a copper flood rises to 0.35; with sound on, the door sound plays once at 30 % open. From 70 % the registration card rises into the opening (translateY 30 % → 0, 1.2 s) and scrolls up over the open doors. The title fades as the doors finish opening.
@@ -190,7 +195,7 @@ Fonts (`npm run fonts`, needs `pip install fonttools brotli`), the logo sprite (
 | Image is the static grid, no viewfinder cursor / light wipe / roll | Phase 2 |
 | Sound store plays nothing; the plate is 6 pre-rendered stills (`scripts/plates.mjs`, same Chladni maths) | Phase 3 |
 | **Stay print is a procedural placeholder** (warped loops, marked on the page); no loupe | Phase 4 (`scripts/fingerprint`) |
-| Doors are CSS panels over a warm gradient; no preloader | Phase 5 (H7 frames) |
+| Doors: stock photo, leaves turned in CSS (H7 film not needed) | Phase 5 |
 | ~~Exhibition hero shows a tone card, no develop shader; prints are a grid~~ | done in Phase 6 |
 | Film grain is static (no 12 fps shimmer) | with the motion layer |
 | Tone-only cards stand in for every missing image (never stand-in photos of people) | as assets arrive |

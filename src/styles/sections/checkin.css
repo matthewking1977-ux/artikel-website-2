@@ -1,105 +1,175 @@
 /* 05 Ready to check in? (docs/04 §5).
-   Static (no JS, reduced motion): doors ajar over warm light, the title, then the card.
-   Pinned (src/modules/checkin, all screen sizes): the stage sticks while the doors swing open with
-   scroll (--open 0 → 1), warm light floods out, and the card rises into the opening.
-   Placeholder doors (two dark bronze-and-glass panels) until the Higgsfield H7 frames land. */
+   Static (no JS, reduced motion): the door photo with its leaves ajar over warm light, the
+   title, then the card.
+   Pinned (src/modules/checkin, all screen sizes): the stage sticks while the doors swing open
+   with scroll (--open 0 → 1), warm light spills over the threshold, the view eases in, and the
+   card rises into the opening.
+   The doors are a licensed stock photograph (Unsplash, Daniel Romero, VitXrx5ajeQ). The two
+   leaves are the same photo, cropped to each leaf with background-size/position, and turned on
+   their hinges in 3D. Leaf geometry, as a share of the 4262 × 6393 source:
+   left hinge 23.46%, seam 48.62%, right hinge 73.89%, top 35.40%, bottom 80.01%. */
 .checkin {
   --open: 0.35;
+  --door-img: image-set(
+    url('/assets/img/checkin/checkin-doors/1920.avif') type('image/avif'),
+    url('/assets/img/checkin/checkin-doors/1920.webp') type('image/webp'),
+    url('/assets/img/checkin/checkin-doors/1920.jpg') type('image/jpeg')
+  );
   position: relative;
   isolation: isolate;
   padding-block: calc(var(--section-pad) + 20px) var(--section-pad);
-  background: radial-gradient(70% 60% at 50% 30%, #3a2414, var(--ak-night) 70%);
+  background: var(--ak-night);
   overflow: clip;
+}
+@media (max-width: 767px) and (max-resolution: 2.5dppx) {
+  .checkin {
+    --door-img: image-set(
+      url('/assets/img/checkin/checkin-doors/1280.avif') type('image/avif'),
+      url('/assets/img/checkin/checkin-doors/1280.webp') type('image/webp'),
+      url('/assets/img/checkin/checkin-doors/1280.jpg') type('image/jpeg')
+    );
+  }
+}
+@media (min-width: 1024px) and (min-resolution: 1.5dppx) {
+  .checkin {
+    --door-img: image-set(
+      url('/assets/img/checkin/checkin-doors/2560.avif') type('image/avif'),
+      url('/assets/img/checkin/checkin-doors/2560.webp') type('image/webp'),
+      url('/assets/img/checkin/checkin-doors/2560.jpg') type('image/jpeg')
+    );
+  }
 }
 .checkin__stage {
   position: relative;
   display: grid;
   justify-items: center;
-  min-height: min(80svh, 820px);
-  padding-top: 8vh;
+  min-height: min(100svh, 980px);
+  padding-top: 6vh;
 }
 .checkin__doors {
   position: absolute;
   inset: 0;
   z-index: -1;
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  perspective: 1600px;
+  overflow: hidden;
 }
-.checkin__light {
+/* the photo, sized by height and centred on the doors (centre of the doorway: 48.68% 57.7%) */
+.checkin__scene {
+  --h: 140svh;
   position: absolute;
-  inset: 6% 50% 0;
-  margin-inline: -24vw;
-  background: radial-gradient(
-    60% 80% at 50% 40%,
-    rgb(240 170 100 / 0.6),
-    rgb(184 115 51 / 0.22) 50%,
-    transparent 75%
-  );
-  opacity: calc(0.45 + var(--open) * 0.55);
-}
-/* warm light flooding out of the open doors: 0 → 0.35 with a copper tint */
-.checkin__flood {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    80% 70% at 50% 45%,
-    rgb(240 170 100 / 1),
-    rgb(184 115 51 / 0.6) 45%,
-    transparent 80%
-  );
-  opacity: calc(var(--open) * 0.35);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-.door {
-  position: relative;
-  margin-top: 6vh;
-  width: min(24vw, 320px);
-  height: calc(100% - 6vh);
-  background: linear-gradient(90deg, #120c08, #24180f 50%, #120c08);
-  box-shadow:
-    inset 0 0 0 6px #3b2817,
-    inset 0 0 0 8px #6b4a2a;
+  left: 50%;
+  top: 50%;
+  height: var(--h);
+  aspect-ratio: 4262 / 6393;
+  transform-origin: 48.68% 57.7%;
+  transform: translate(-48.68%, -57.7%) scale(calc(1 + var(--open) * 0.18));
+  perspective: 1800px;
+  perspective-origin: 48.68% 57.7%;
   will-change: transform;
 }
-.door--l {
-  transform-origin: left;
-  transform: rotateY(calc(var(--open) * 80deg));
+.checkin__photo,
+.leaf {
+  background-image: var(--door-img);
+  background-repeat: no-repeat;
 }
-.door--r {
-  transform-origin: right;
-  transform: rotateY(calc(var(--open) * -80deg));
-}
-.door__glass {
+.checkin__photo {
   position: absolute;
-  inset: 8% 16% 22%;
-  background: linear-gradient(180deg, rgb(255 200 140 / 0.35), rgb(184 115 51 / 0.15));
-  box-shadow: inset 0 0 0 2px #6b4a2a;
+  inset: 0;
+  background-size: 100% 100%;
+  /* soften the photo's own edges into the page */
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(180deg, transparent 4%, #000 24%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(180deg, transparent 4%, #000 24%, #000 90%, transparent);
+  mask-composite: intersect;
 }
-.door__handle {
+/* the lit room behind the doors, covering the closed leaves of the base photo */
+.checkin__inside {
   position: absolute;
-  top: 52%;
-  width: 4px;
-  height: 18%;
-  background: linear-gradient(#e2b47c, #8a5a2b);
+  left: 23.46%;
+  width: 50.43%;
+  top: 35.4%;
+  height: 44.61%;
+  background:
+    radial-gradient(70% 55% at 50% 78%, rgb(255 214 160 / 0.95), rgb(226 150 82 / 0.75) 45%, transparent 85%),
+    linear-gradient(180deg, #3a2312, #8a5a30 55%, #c98d52);
+  box-shadow: inset 0 0 40px rgb(20 10 4 / 0.8);
 }
-.door--l .door__handle {
-  right: 10%;
+.leaf {
+  position: absolute;
+  top: 35.4%;
+  height: 44.61%;
+  background-size: auto 224.17%;
+  backface-visibility: hidden;
+  will-change: transform;
 }
-.door--r .door__handle {
-  left: 10%;
+.leaf::after {
+  /* the leaf darkens as it turns away from the corridor light */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(8 5 3 / 0.9), rgb(8 5 3 / 0.45));
+  opacity: calc(var(--open) * 0.85);
+}
+.leaf--l {
+  left: 23.46%;
+  width: 25.16%;
+  background-position: 31.35% 63.91%;
+  transform-origin: left center;
+  transform: rotateY(calc(var(--open) * 78deg));
+}
+.leaf--r {
+  left: 48.62%;
+  width: 25.27%;
+  background-position: 65.06% 63.91%;
+  transform-origin: right center;
+  transform: rotateY(calc(var(--open) * -78deg));
+}
+.leaf--r::after {
+  background: linear-gradient(270deg, rgb(8 5 3 / 0.9), rgb(8 5 3 / 0.45));
+}
+/* dims the transom glass above the doors, which carries a sign */
+.checkin__scene::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 21%;
+  width: 54.5%;
+  top: 27.1%;
+  height: 2.9%;
+  background: rgb(14 10 8 / 0.92);
+  filter: blur(2px);
+}
+/* warm light spilling out over the marble threshold and into the corridor */
+.checkin__spill {
+  position: absolute;
+  left: 8%;
+  width: 81%;
+  top: 60%;
+  height: 40%;
+  background: radial-gradient(
+    50% 45% at 50% 50%,
+    rgb(255 206 150 / 0.75),
+    rgb(214 140 72 / 0.35) 50%,
+    transparent 80%
+  );
+  mix-blend-mode: screen;
+  opacity: var(--open);
+  pointer-events: none;
 }
 .checkin__head {
+  position: relative;
   display: grid;
   gap: 18px;
   justify-items: center;
-  align-content: center;
+  align-content: start;
   text-align: center;
 }
-.checkin__head h2 {
-  text-shadow: 0 2px 40px rgb(10 18 14 / 0.6);
+.checkin__head h2,
+.checkin__head p {
+  text-shadow: 0 2px 30px rgb(10 8 6 / 0.85);
 }
 .checkin__card {
   display: grid;
@@ -123,8 +193,8 @@
 }
 .checkin.is-pinned .checkin__head {
   height: 100svh;
-  padding-bottom: 6vh;
-  opacity: calc(1 - max(0, var(--open) - 0.6) * 2.5);
+  padding-top: calc(var(--nav-h) + 4svh);
+  opacity: calc(1 - var(--open) * 2.2);
 }
 .checkin.is-pinned .checkin__spacer {
   height: 150svh; /* with the 100 vh stage: the 250 vh sequence */
@@ -144,22 +214,13 @@
   transform: none;
 }
 
-/* ---- phones: wider doors, a shorter sequence, the card inline ---- */
+/* ---- phones: a closer crop, a shorter sequence, the card inline ---- */
 @media (max-width: 767px) {
-  .checkin__doors {
-    padding-top: 10svh;
-  }
-  .door {
-    width: 40vw;
-    margin-top: 0;
-    height: 72svh;
-  }
-  .checkin__light {
-    margin-inline: -46vw;
+  .checkin__scene {
+    --h: 118svh;
   }
   .checkin.is-pinned .checkin__head {
-    align-content: end;
-    padding-bottom: 12svh;
+    padding-top: calc(var(--nav-h) + 2svh);
   }
   .checkin.is-pinned .checkin__spacer {
     height: 100svh;

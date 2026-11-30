@@ -190,16 +190,19 @@ ${chapterWord('stay', copy.stay.word, copy.stay.def, copy.stay.services, `<p cla
 }
 
 function checkin(): string {
-  // Static first: doors ajar over warm light, the title, then the card. With JS, on every screen size
+  // Static first: the door photo (licensed stock, Unsplash, Daniel Romero) with the leaves ajar over warm light, the title, then the card. With JS, on every screen size
   // (src/modules/checkin), the stage pins for the door scrub and the card rises into the opening.
   return `<section class="checkin" id="checkin" data-ak-module="checkin" data-theme="dark" aria-labelledby="checkin-title" tabindex="-1">
 <div class="checkin__pin">
 <div class="checkin__stage">
 <div class="checkin__doors" aria-hidden="true">
-<div class="checkin__light"></div>
-<div class="door door--l"><span class="door__glass"></span><span class="door__handle"></span></div>
-<div class="door door--r"><span class="door__glass"></span><span class="door__handle"></span></div>
-<div class="checkin__flood"></div>
+<div class="checkin__scene">
+<div class="checkin__photo"></div>
+<div class="checkin__inside"></div>
+<div class="leaf leaf--l"></div>
+<div class="leaf leaf--r"></div>
+<div class="checkin__spill"></div>
+</div>
 </div>
 <header class="wrap checkin__head">
 <h2 class="t-display" id="checkin-title">${esc(copy.checkin.title)}</h2>
