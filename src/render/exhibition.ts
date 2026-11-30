@@ -57,7 +57,7 @@ function hero(ex: Exhibition): string {
   const frames = nums
     .map((n, i) => {
       const im = printImage(i + 1);
-      return `<li class="contact__frame"${i === 0 ? ' data-active' : ''}>
+      return `<li role="none" class="contact__frame"${i === 0 ? ' data-active' : ''}>
 <button type="button" class="contact__btn" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" aria-label="Frame ${n}" data-ak-src="${im.src}" data-ak-w="${im.w}" data-ak-h="${im.h}">
 <img src="${im.thumb}" alt="" width="${im.w}" height="${im.h}" loading="lazy" decoding="async">
 </button>

@@ -103,7 +103,7 @@ function sound(): string {
     .map(
       (
         h,
-      ) => `<li><button type="button" class="track" role="radio" data-ak-hour="${h.id}" data-ak-audio="${h.sound.audio}" aria-checked="${
+      ) => `<li role="none"><button type="button" class="track" role="radio" data-ak-hour="${h.id}" data-ak-audio="${h.sound.audio}" aria-checked="${
         h.id === 'dawn'
       }" tabindex="${h.id === 'dawn' ? 0 : -1}">
 <span class="track__hour label">${esc(h.label)}</span>
@@ -124,9 +124,9 @@ ${chapterMark(copy.sound.mark)}
 <p class="t-lead"><em>${esc(copy.sound.def)}</em></p>
 <ul class="chapter-word__services label" aria-label="Services">${copy.sound.services.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
 <div class="sound__switch">
-<button type="button" class="dial js-only" data-ak-sound-toggle aria-pressed="false" aria-label="Sound">
+<button type="button" class="dial js-only" data-ak-sound-toggle aria-pressed="false">
 <span class="dial__knob" aria-hidden="true"><span class="dial__mark"></span></span>
-<span class="dial__label label" aria-hidden="true" data-on="${esc(copy.sound.on)}" data-off="${esc(copy.sound.off)}">${esc(
+<span class="dial__label label" data-on="${esc(copy.sound.on)}" data-off="${esc(copy.sound.off)}">${esc(
     copy.sound.off,
   )}</span>
 </button>

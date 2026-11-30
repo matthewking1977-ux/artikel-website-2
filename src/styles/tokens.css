@@ -138,7 +138,7 @@
 [data-theme='bone'] {
   --bg: var(--ak-bone);
   --fg: var(--ak-ink);
-  --muted: var(--ak-stone-deep);
+  --muted: #5f5d55; /* stone-deep, a shade darker so small labels pass 4.5:1 on bone and its tints */
   --accent-text: var(--ak-copper-deep);
   --line: var(--ak-line-light);
   --field-line: rgb(28 36 32 / 0.45);

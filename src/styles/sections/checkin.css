@@ -230,3 +230,8 @@
     padding-inline: 12px;
   }
 }
+
+/* hold the door photo back until the section comes near (main.ts adds .is-near) */
+.js .checkin:not(.is-near) {
+  --door-img: none;
+}

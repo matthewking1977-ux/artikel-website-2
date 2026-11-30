@@ -53,6 +53,7 @@
 }
 .ex-hero__media {
   display: grid;
+  min-width: 0;
   gap: 24px;
 }
 .mount {
@@ -65,7 +66,7 @@
 }
 .contact {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   padding: 18px 10px 26px;
   background: #0b0b0a;
@@ -235,7 +236,7 @@
 }
 .ex-story__strip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--gutter);
   align-items: end;
   margin-top: clamp(56px, 8vw, 112px);
@@ -294,7 +295,7 @@
 }
 @media (min-width: 768px) {
   .week__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1200px) {
@@ -369,26 +370,27 @@
 }
 .prints__grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 40px var(--gutter);
 }
 @media (min-width: 768px) {
   .prints__grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 1024px) {
   .prints__grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 @media (min-width: 1440px) {
   .prints__grid {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 .print figure {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .print__img {

@@ -1,6 +1,40 @@
 # PROGRESS
 
-## Phase 7 · About & Contact: done (30 Nov 2026), waiting for review
+## Phase 8 · QA: done (30 Nov 2026), waiting for review
+
+Run against the production build (`npm run build` + `vite preview`) in headless Chromium. Lighthouse 12, mobile preset (simulated mid-range phone on slow 4G).
+
+| Page | Perf | A11y | Best pr. | LCP | CLS | TBT | JS (gzip, all scripts) |
+|---|---|---|---|---|---|---|---|
+| Home | 97 * | 100 | 100 | 2.5 s | 0.001 | 20 ms * | 64 KB |
+| Exhibition | 97 | 100 | 100 | 2.4 s | 0.002 | 100 ms | 64 KB |
+| About | 97 | 100 | 100 | 2.4 s | 0.001 | 10 ms | 56 KB |
+
+\* Home measured with WebGL switched off. With WebGL on, the cloud browser draws the Story shader in software (no GPU), which shows up as about 3 s of blocking time and a score near 67. That cost is specific to software rendering; it needs checking on a real phone. INP can't be measured in a lab run; it needs a real device (Chrome DevTools or PageSpeed Insights on the preview URL).
+Initial JS: `main` is 57 KB gzip including GSAP, ScrollTrigger and Lenis, well inside the 120 KB budget excluding GSAP. Every module is a lazy chunk (largest: print ring, 14 KB).
+
+**Fixed in this phase**
+- Speed: the Stay print mask (365 KB) and the check-in door photo no longer download with the page; they wait until their section comes near (`.is-near`, set in `lazyModules`). About: the hero loop now uses smaller renditions and only the first image loads early (LCP 3.9 → 2.4 s). The italic display font is preloaded on About.
+- Accessibility (WCAG AA): `[TBC]` markers now pass contrast on dark and light grounds; small labels on bone are a shade darker (`--muted` #5f5d55, 5:1); hour tracks and the contact sheet use `role="none"` list items inside their radio groups; the Sound dial's accessible name now matches its visible label.
+- Layout: the exhibition page scrolled sideways by 12 px on phones (the print grid and contact sheet could not shrink). Fixed with `minmax(0, 1fr)` columns.
+
+**Checked and passing**
+- No sideways scroll at 375, 768, 1440 or 2560 on any page; no console errors.
+- Reduced motion: every section reads as a composed static block (full-page screenshots at 375 and 1440).
+- JS off: everything readable; the About email is selectable text.
+- Keyboard: "Skip the experience" is the first stop on every page; every link, button and field is reachable, with visible focus (home 61 stops, exhibition 116, about 51).
+- Sound: with `ak:sound` already on, scrolling the whole home page creates no audio context and plays nothing; the first click starts it; hiding the tab suspends it.
+
+**Not covered here**
+- Safari and Firefox: only Chromium is available in the cloud. Please check on an iPhone (Safari) and in Firefox on a Mac.
+- Real-device frame rate and INP.
+
+**Remaining [TBC]s** (all copy otherwise matches docs/07; 43 strings are marked [NEW] in `src/render/copy.ts` and await approval)
+- Home: podcast episode titles, guests and thumbnails, featured episode (Q8); endorsements of Marc (Q9); exhibition card image (Q3); Platinumlist URL; podcast, Table and books URLs (Q8); social URLs (Q14); newsletter thank-you line.
+- Exhibition: 30 print titles, years and stories plus the featured print and contact sheet (Q3); story images 1 to 5, rights (Q3); event images, CTA URLs; opening time and end of run (Q7); venue note (Q5); code redemption (Q6); The H package details, price and URL; Eid stay image; Exhibbit URL and embed; static map image; partner logos and URLs; presenter; shop button label; VIP and newsletter thank-you lines; social URLs (Q14).
+- About: Marc's portrait and bio, team (Q10); Table and books URLs; social URLs (Q14); endorsements (Q9).
+
+## Phase 7 · About & Contact: merged (30 Nov 2026)
 
 Built on the Phase 0 page (docs/06); no pinned sections.
 - **Hero:** night, the tagline and positioning statement over a 12 s crossfade loop of three Stay textures at 25% (static first texture under reduced motion).

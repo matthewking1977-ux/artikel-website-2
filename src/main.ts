@@ -54,6 +54,7 @@ function lazyModules(): void {
         if (!e.isIntersecting) continue;
         const root = e.target as HTMLElement;
         io.unobserve(root);
+        root.classList.add('is-near'); // lets CSS hold back heavy backgrounds and masks until now
         if (started.has(root)) continue;
         started.add(root);
         const load = loaders[root.dataset.akModule ?? ''];

@@ -351,3 +351,10 @@
       linear-gradient(0deg, rgb(10 18 14 / 0.75), transparent 35%, transparent 70%, rgb(10 18 14 / 0.6));
   }
 }
+
+/* hold the 365 KB print mask back until the chapter comes near (main.ts adds .is-near) */
+.js .chapter--stay:not(.is-near) .print-tint {
+  -webkit-mask: none;
+  mask: none;
+  visibility: hidden;
+}

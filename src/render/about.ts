@@ -8,7 +8,15 @@ function hero(): string {
   const loop = ['stay/stay-06-night-silk', 'stay/stay-05-dusk-suede', 'stay/stay-04-golden-brass']
     .map(
       (k, i) =>
-        `<div class="about-hero__layer" style="--i:${i}">${picture(k, { alt: '', sizes: '100vw', eager: i === 0 })}</div>`,
+        `<div class="about-hero__layer" style="--i:${i}">${
+          // a 25% texture behind a vignette: a smaller rendition is plenty, and only the first is urgent
+          picture(k, {
+            alt: '',
+            sizes: '60vw',
+            eager: i === 0,
+            extra: i ? { fetchpriority: 'low' } : undefined,
+          })
+        }</div>`,
     )
     .join('');
   return `<section class="about-hero" id="top" data-theme="dark" aria-labelledby="about-title">
