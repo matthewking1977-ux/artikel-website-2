@@ -12,7 +12,7 @@ import { initForms } from './ui/forms';
 import { initCopy, initReserveSheet } from './ui/misc';
 import { initStatus } from './ui/status';
 import { init as initNav } from './modules/nav';
-import { initPreloader } from './modules/preloader';
+import { initSoundInvite } from './ui/sound-invite';
 
 type Init = (root: HTMLElement) => () => void;
 const loaders: Record<string, () => Promise<{ init: Init }>> = {
@@ -115,12 +115,12 @@ function anchors(lenis: Lenis | null): void {
 function boot() {
   const lenis = smoothScroll();
   (window as unknown as { __lenis?: Lenis | null }).__lenis = lenis;
-  initPreloader();
   const nav = document.querySelector<HTMLElement>('[data-ak-module="nav"]');
   if (nav) initNav(nav);
   initStatus();
   initClocks();
   bindSoundToggles();
+  initSoundInvite();
   initForms();
   initCopy();
   initReserveSheet();

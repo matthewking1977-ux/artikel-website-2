@@ -1,6 +1,6 @@
 /* 05 Ready to check in? (docs/04 §5).
    Static (no JS, reduced motion): doors ajar over warm light, the title, then the card.
-   Pinned (src/modules/checkin, wide screens): the stage sticks while the doors swing open with
+   Pinned (src/modules/checkin, all screen sizes): the stage sticks while the doors swing open with
    scroll (--open 0 → 1), warm light floods out, and the card rises into the opening.
    Placeholder doors (two dark bronze-and-glass panels) until the Higgsfield H7 frames land. */
 .checkin {
@@ -101,9 +101,6 @@
 .checkin__head h2 {
   text-shadow: 0 2px 40px rgb(10 18 14 / 0.6);
 }
-.checkin__open {
-  display: none;
-}
 .checkin__card {
   display: grid;
   justify-items: center;
@@ -113,7 +110,7 @@
   text-align: left;
 }
 
-/* ---- pinned (wide screens, motion allowed) ---- */
+/* ---- pinned (motion allowed) ---- */
 .checkin.is-pinned {
   padding-block: 0 var(--section-pad);
 }
@@ -147,53 +144,28 @@
   transform: none;
 }
 
-/* ---- phones: a still door, the title and a button that opens the card as a sheet ---- */
+/* ---- phones: wider doors, a shorter sequence, the card inline ---- */
 @media (max-width: 767px) {
+  .checkin__doors {
+    padding-top: 10svh;
+  }
   .door {
-    width: 30vw;
+    width: 40vw;
+    margin-top: 0;
+    height: 72svh;
   }
-  .checkin.has-sheet-card .checkin__open {
-    display: inline-flex;
+  .checkin__light {
+    margin-inline: -46vw;
   }
-  .checkin.has-sheet-card .checkin__card {
-    display: none;
+  .checkin.is-pinned .checkin__head {
+    align-content: end;
+    padding-bottom: 12svh;
   }
-}
-.checkin-sheet {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: calc(env(safe-area-inset-top) + 64px) 12px calc(env(safe-area-inset-bottom) + 24px);
-  background: rgb(10 18 14 / 0.94);
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 0.35s var(--ease-out),
-    transform 0.35s var(--ease-out);
-}
-.checkin-sheet.is-open {
-  opacity: 1;
-  transform: none;
-}
-.checkin-sheet .regcard {
-  margin-inline: auto;
-}
-.checkin-sheet__close {
-  position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  right: 12px;
-  z-index: 1;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid rgb(243 239 230 / 0.5);
-  border-radius: 999px;
-  background: rgb(10 18 14 / 0.7);
-  color: var(--ak-bone);
-}
-@media (prefers-reduced-motion: reduce) {
-  .checkin-sheet {
-    transition: none;
+  .checkin.is-pinned .checkin__spacer {
+    height: 100svh;
+  }
+  .checkin.is-pinned .checkin__card {
+    margin-top: -60svh;
+    padding-inline: 12px;
   }
 }

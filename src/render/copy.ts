@@ -25,8 +25,6 @@ export const copy = {
   },
   soundPill: { on: 'Sound on', off: 'Sound off' }, // [NEW]
 
-  pre: { clock: 'Dubai', enterSound: 'Enter with sound', enterQuiet: 'Enter in silence' }, // [NEW]
-
   hero: {
     // Style guide p.6: copper is for "the single italic 'art' in the tagline". The copy deck sets
     // *told* in italic instead. We follow the style guide here; flagged in PROGRESS.md.
