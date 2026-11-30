@@ -141,12 +141,14 @@ export function init(root: HTMLElement): () => void {
       const open = () => {
         const big = document.createElement('div');
         big.className = 'loupe-sheet__print';
-        big.style.backgroundColor = colour || '#f3efe6';
+        // the sheet is a night backdrop, so the print is always bone there, whatever the hour
+        big.style.backgroundColor = '#f3efe6';
         closeSheet = openSheet(print, {
           content: big,
           backdrop: activeTexture()?.src,
           max: 6,
           closeLabel: root.dataset.akCloseLabel,
+          hint: root.dataset.akPinchHint,
           label: print.getAttribute('aria-label') ?? undefined,
         });
       };

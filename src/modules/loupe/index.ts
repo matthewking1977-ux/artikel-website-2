@@ -323,6 +323,8 @@ export function openSheet(
     label?: string;
     /** Show this instead of a clone of the target (Stay: the tinted high-res bitmap). */
     content?: HTMLElement;
+    /** A short how-to shown at the bottom until the first pinch or drag. */
+    hint?: string;
   } = {},
 ): () => void {
   const max = o.max ?? 6;
@@ -339,6 +341,14 @@ export function openSheet(
   const stage = sheet.querySelector<HTMLElement>('.loupe-sheet__stage')!;
   const btn = sheet.querySelector<HTMLButtonElement>('.loupe-sheet__close')!;
   btn.textContent = o.closeLabel ?? 'Close';
+  let hintEl: HTMLElement | null = null;
+  if (o.hint) {
+    hintEl = document.createElement('p');
+    hintEl.className = 'loupe-sheet__hint label';
+    hintEl.textContent = o.hint;
+    sheet.append(hintEl);
+  }
+  const dropHint = () => hintEl?.classList.add('is-gone');
   const clone = o.content ?? (target.cloneNode(true) as HTMLElement);
   clone.removeAttribute('tabindex');
   clone.removeAttribute('role');
@@ -375,6 +385,7 @@ export function openSheet(
   const pts = new Map<number, { x: number; y: number }>();
   let pinch: { d: number; s: number; cx: number; cy: number; px: number; py: number } | null = null;
   const onDown = (e: PointerEvent) => {
+    dropHint();
     view.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2) {
