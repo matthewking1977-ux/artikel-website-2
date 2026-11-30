@@ -1,6 +1,16 @@
 # PROGRESS
 
-## Phase 5 · Check-in and the rest of the home page: done (30 Nov 2026), waiting for review
+## Phase 7 · About & Contact: done (30 Nov 2026), waiting for review
+
+Built on the Phase 0 page (docs/06); no pinned sections.
+- **Hero:** night, the tagline and positioning statement over a 12 s crossfade loop of three Stay textures at 25% (static first texture under reduced motion).
+- **Reveals:** text fades up and the leadership portrait unmasks the first time each enters the viewport (`src/ui/reveal.ts`, `[data-ak-reveal]`). The hidden state applies only with JS on and motion allowed, so the page is complete without JS and under reduced motion.
+- **The team:** renders from `content/team.json` (docs/08 §7 fields: name, role, portrait, bio, order, linkedin) and is left out entirely while it's empty, as now. Needs Q10.
+- **Contact:** the address is real, selectable text (mailto) with a Copy button (announces "Copied"); phone, address, social links; then the registration card, same component as home, without the doors.
+- Tested at 375, 768, 1440 and 2560: no sideways scroll, every reveal fires, no console errors. Keyboard: every link, button and field is reachable in order, with visible focus.
+- **Still open:** Marc's portrait and bio, team (Q10); podcast-adjacent links for the Table and the books (URLs TBC); social URLs (Q14); `contact.line` and `teamLabel` ("The team") await approval.
+
+## Phase 5 · Check-in and the rest of the home page: merged (30 Nov 2026)
 
 **Review changes (30 Nov, Matt):**
 - Preloader removed. The page opens straight away; a small bar at the foot offers sound ("Turn it on. We'll keep it low." + Sound on + close). Answered once, remembered in `localStorage` `ak:sound-invite`.

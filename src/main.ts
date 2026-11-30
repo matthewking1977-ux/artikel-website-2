@@ -13,6 +13,7 @@ import { initCopy, initReserveSheet } from './ui/misc';
 import { initStatus } from './ui/status';
 import { init as initNav } from './modules/nav';
 import { initSoundInvite } from './ui/sound-invite';
+import { initReveals } from './ui/reveal';
 
 type Init = (root: HTMLElement) => () => void;
 const loaders: Record<string, () => Promise<{ init: Init }>> = {
@@ -123,6 +124,7 @@ function boot() {
   initSoundInvite();
   initForms();
   initCopy();
+  initReveals();
   initReserveSheet();
   lazyModules();
   anchors(lenis);
