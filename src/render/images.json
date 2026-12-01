@@ -239,6 +239,32 @@
     "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACQBQCdASoYAB8APu1or1CppaQiqAqpMB2JQBYj4wA4oMHUUc3f/9hQYquxjEjfTyYNR96OAAD+sYidYGhS7TMZKeO+7ra6Cv7zWUjphOJdNPXSrEq9eR0VH5ohZFP+D6zGYwmbqEOocrR5pto40e/Upbzzz9UG13nhmPcjJTFNuS2Ti/lpDQC986H7pOxIzB/V1sRgAAA=",
     "dominant": "rgb(40 40 24)"
   },
+  "alternates/story-alt-face-bw": {
+    "width": 3200,
+    "height": 2133,
+    "widths": [
+      640,
+      1280,
+      1920,
+      2560
+    ],
+    "base": "/assets/img/alternates/story-alt-face-bw",
+    "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoYABAAPu1qrU8ppiQiMAgBMB2JaQABHoTuYxLFwOTNOuuwAP7+FJopn3vaznGoLnD/g2E/+9com4A79IZTW1Vk9zbe485rfqV/t7Ih2GblkKiAaAAAAA==",
+    "dominant": "rgb(8 8 8)"
+  },
+  "alternates/story-alt-face-petal": {
+    "width": 3200,
+    "height": 2133,
+    "widths": [
+      640,
+      1280,
+      1920,
+      2560
+    ],
+    "base": "/assets/img/alternates/story-alt-face-petal",
+    "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACQBACdASoYABAAPu1kqk2ppaQiMAgBMB2JbACdMoADQxkesOOanhb2emWC9eAA/vDUcXNtSnmkTHLzmHE27TLr95FeCfqyo22gG49dVP2PItwd0y9N3rNvgGp2y+1OAIRLTSEf5zBxjNklDUiIe3yAAAA=",
+    "dominant": "rgb(24 8 8)"
+  },
   "checkin/checkin-doors": {
     "width": 4262,
     "height": 6393,

@@ -133,7 +133,7 @@ function episodeCard(e: Episode, current: boolean): string {
 ${ytThumb(e['youtube-id'], 'hqdefault', 'episode thumbnail')}
 <p class="label ep-card__no tnum">${epNo(e.number)}</p>
 <h3 class="ep-card__title">${cms(e.name)}</h3>
-<p class="ep-card__meta">${cms(e.guest)} · ${cms(e.duration)}</p>
+<p class="ep-card__meta">${cms(e['guest-role'])}</p>
 </a>
 </li>`;
 }

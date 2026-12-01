@@ -340,7 +340,13 @@ export function init(root: HTMLElement): () => void {
     const minWH = Math.min(W, H);
     if (p < PUSH[1]) {
       // face cover matches the hero <img> object-position (hero.css)
-      const pos: Vec2 = golden ? [0.5, 0.42] : phone() ? [0.57, 0.32] : [0.55, 0.32]; // match the hero's object-position
+      // match the hero's object-position
+      const fp = parse(phone() ? ds.akFacePosPhone : ds.akFacePos);
+      const pos: Vec2 = golden
+        ? [0.5, 0.42]
+        : fp.length === 2 && !fp.some(isNaN)
+          ? [fp[0], fp[1]]
+          : [0.5, 0.5];
       const fw = face.w || heroImg.naturalWidth || 1600;
       const fh = face.h || heroImg.naturalHeight || 1066;
       const fc = cover(fw, fh, pos[0], pos[1]);

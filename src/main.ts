@@ -12,6 +12,7 @@ import { initForms } from './ui/forms';
 import { initCopy, initReserveSheet } from './ui/misc';
 import { initStatus } from './ui/status';
 import { init as initNav } from './modules/nav';
+import { initHeroFace } from './ui/hero-face';
 import { initSoundInvite } from './ui/sound-invite';
 import { initReveals } from './ui/reveal';
 
@@ -123,6 +124,7 @@ function boot() {
   initClocks();
   bindSoundToggles();
   initSoundInvite();
+  initHeroFace();
   initForms();
   initCopy();
   initReveals();

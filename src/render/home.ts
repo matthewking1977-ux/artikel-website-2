@@ -276,6 +276,32 @@ function heroAndStory(): string {
     'data-ak-face': `${gen}/face-3200.webp`,
     'data-ak-face-small': imageSrc('story/story-01-eye-face', 1920),
     'data-ak-face-anchor': '0.55 0.32 0.0179', // Volodymyr Lymariev, Unsplash ugqI4poLV-g
+    'data-ak-face-pos': '0.55 0.32',
+    'data-ak-face-pos-phone': '0.57 0.32',
+    // hero options for review (?face=blue|bw|petal), src/ui/hero-face.ts
+    'data-ak-face-alts': JSON.stringify({
+      blue: {
+        src: imageSrc('alternates/story-alt-eye-face-blue', 2560),
+        small: imageSrc('alternates/story-alt-eye-face-blue', 1920),
+        anchor: '0.385 0.424 0.018',
+        pos: '0.385 0.42',
+        phone: '0.38 0.3',
+      },
+      bw: {
+        src: imageSrc('alternates/story-alt-face-bw', 2560),
+        small: imageSrc('alternates/story-alt-face-bw', 1920),
+        anchor: '0.6447 0.564 0.0204',
+        pos: '0.64 0.56',
+        phone: '0.645 0.5',
+      },
+      petal: {
+        src: imageSrc('alternates/story-alt-face-petal', 2560),
+        small: imageSrc('alternates/story-alt-face-petal', 1920),
+        anchor: '0.6388 0.4 0.0333',
+        pos: '0.64 0.4',
+        phone: '0.64 0.4',
+      },
+    }),
     'data-ak-macro': `${gen}/macro-4096.webp`,
     'data-ak-macro-small': `${gen}/macro-2048.webp`,
     'data-ak-macro-anchor': '0.502 0.3947 0.0815',

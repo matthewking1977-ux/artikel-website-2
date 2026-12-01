@@ -1,12 +1,12 @@
 {
-  "_note": "Q8. Never invent titles or guests.",
+  "_note": "Q8. Never invent titles or guests. Episodes 1–6: titles, series and dates are from the YouTube pages (2026-12-01); 'guest' is the presenter, Marc Cox. Durations still [TBC].",
   "items": [
     {
-      "name": "[TBC: episode 1 title]",
+      "name": "Why Most Hotel Photography Says Nothing",
       "number": 1,
-      "guest": "[TBC]",
-      "guest-role": "[TBC]",
-      "published": "[TBC]",
+      "guest": "Marc Cox",
+      "guest-role": "The Composition of Hospitality, introduction",
+      "published": "29 August 2026",
       "duration": "[TBC]",
       "youtube-id": "nbJsellwZAI",
       "spotify-url": "[TBC]",
@@ -16,11 +16,11 @@
       "featured": true
     },
     {
-      "name": "[TBC: episode 2 title]",
+      "name": "Every Hotel Photo Is an Argument. Most Lose It.",
       "number": 2,
-      "guest": "[TBC]",
-      "guest-role": "[TBC]",
-      "published": "[TBC]",
+      "guest": "Marc Cox",
+      "guest-role": "The Composition of Hospitality, Ep 1",
+      "published": "29 August 2026",
       "duration": "[TBC]",
       "youtube-id": "_-NqQcgIiP0",
       "spotify-url": "[TBC]",
@@ -30,10 +30,10 @@
       "featured": false
     },
     {
-      "name": "[TBC: episode 3 title]",
+      "name": "Where You Stand Decides What the Guest Believes",
       "number": 3,
-      "guest": "[TBC]",
-      "guest-role": "[TBC]",
+      "guest": "Marc Cox",
+      "guest-role": "The Composition of Hospitality, Ep 2",
       "published": "[TBC]",
       "duration": "[TBC]",
       "youtube-id": "0XRXLaBLIsA",
@@ -44,11 +44,11 @@
       "featured": false
     },
     {
-      "name": "[TBC: episode 4 title]",
+      "name": "What the Eye Lands On First, and Why It Sells the Room",
       "number": 4,
-      "guest": "[TBC]",
-      "guest-role": "[TBC]",
-      "published": "[TBC]",
+      "guest": "Marc Cox",
+      "guest-role": "The Composition of Hospitality, Ep 3",
+      "published": "6 September 2026",
       "duration": "[TBC]",
       "youtube-id": "WUmHv4LDLOk",
       "spotify-url": "[TBC]",
@@ -58,11 +58,11 @@
       "featured": false
     },
     {
-      "name": "[TBC: episode 5 title]",
+      "name": "Light Is a Compositional Decision, Not a Technical One",
       "number": 5,
-      "guest": "[TBC]",
-      "guest-role": "[TBC]",
-      "published": "[TBC]",
+      "guest": "Marc Cox",
+      "guest-role": "The Composition of Hospitality, Ep 4",
+      "published": "9 September 2026",
       "duration": "[TBC]",
       "youtube-id": "EefqT5KAg0U",
       "spotify-url": "[TBC]",
@@ -72,11 +72,11 @@
       "featured": false
     },
     {
-      "name": "[TBC: episode 6 title]",
+      "name": "The Image That Never Happened",
       "number": 6,
-      "guest": "[TBC]",
-      "guest-role": "[TBC]",
-      "published": "[TBC]",
+      "guest": "Marc Cox",
+      "guest-role": "The Image of Hospitality, Deep Dive One",
+      "published": "14 September 2026",
       "duration": "[TBC]",
       "youtube-id": "hL-Zv5hGZh4",
       "spotify-url": "[TBC]",
