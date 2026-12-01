@@ -29,6 +29,8 @@ uniform float u_R;         // pupil radius on screen
 uniform float u_reveal;    // radius inside which the macro shows (-1 = none)
 uniform float u_mask;      // pupil mask strength 0..1
 uniform int u_haveMacro;
+uniform vec4 u_grade;      // macro grade to match the face: saturation, then a tint (rgb)
+uniform float u_gradeRing; // keep the macro's own colour inside this many pupil radii (0 = none)
 
 // scene
 uniform sampler2D u_scene;
@@ -202,6 +204,11 @@ void main() {
       float soft = max(u_reveal * 0.18, 4.0 * u_dpr);
       float rv = smoothstep(u_reveal + soft, u_reveal - soft, dist);
       vec3 m = texture(u_macro, clamp((px - u_macroT) / u_macroS, 0.0, 1.0), -0.5).rgb;
+      // grade the close-up towards the face's own iris
+      float lum = dot(m, vec3(0.2126, 0.7152, 0.0722));
+      vec3 graded = mix(vec3(lum), m, u_grade.x) * u_grade.yzw;
+      float keep = u_gradeRing > 0.0 ? smoothstep(u_R * u_gradeRing * 1.25, u_R * u_gradeRing * 0.85, dist) : 0.0;
+      m = mix(graded, m, keep);
       m = mix(m, BLACK, pupil);
       col = mix(col, m, rv);
     }

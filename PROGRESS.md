@@ -282,3 +282,9 @@ Matt's ten tweaks from his review of Phases 0–8.
 8. **Fingerprint text.** There's one print per hour, each carrying only that hour's eight lines (`npm run print-bitmap` writes `<hour>-1200/3200.webp` and `<hour>.svg`). The page loads the current hour's mask and warms its neighbours. The loupe and the phone zoom follow the hour. Weight: about 365 KB per hour on the page, and about 1.4 MB per hour for the loupe, loaded only on use.
 9. **Socials (Q14 answered).** The footer, the About contact block and the exhibition footer now link to YouTube, YouTube Community, Facebook, Instagram and LinkedIn.
 10. **Said of us (Q9 still open).** Four **sample** quotes, written from Marc's public profile. Each is tagged "Sample quote" and credited only to a role, never to a real name or hotel. `sample: true` and `permission: false` in `content/endorsements.json`. They must be replaced with real endorsements before launch.
+
+### Hero follow-up (2026-12-01)
+- The hero face follows the hotel clock: the petal portrait (Sahand Hoseini) for dawn and morning, the amber eye (Volodymyr Lymariev) for midday and golden hour, and the black-and-white face (Jose A. Thompson) for dusk and night. `?face=amber|petal|bw|blue` forces one (`src/ui/hero-face.ts`).
+- The macro iris is graded in the shader to match each face (`u_grade`, `u_gradeRing`; the values are in `data-ak-face-alts`).
+- Static HTML and no-JS visitors get the amber face. JS swaps the image for the other hours, so the hero image is downloaded twice on those hours. Before launch, choose the face at the server/CDN (or in Webflow) instead.
+- Episodes 1–6: titles, series and dates come from the YouTube pages. Durations are [TBC], and so is the date for episode 3.

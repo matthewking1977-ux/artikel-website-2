@@ -64,6 +64,8 @@ const U = [
   'u_reveal',
   'u_mask',
   'u_haveMacro',
+  'u_grade',
+  'u_gradeRing',
   'u_scene',
   'u_depth',
   'u_sceneT',
@@ -150,6 +152,9 @@ export function init(root: HTMLElement): () => void {
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   // ---- textures ----
+  // sat, tint r g b, keep-ring (src/ui/hero-face.ts sets it per face)
+  const g = parse(ds.akMacroGrade);
+  const grade = g.length === 5 && !g.some(isNaN) ? g : [1, 1, 1, 1, 0];
   const faceAnchor = parse(golden ? ds.akGoldenAnchor : ds.akFaceAnchor);
   const macroAnchor = parse(ds.akMacroAnchor);
   const face: Eye = { tex: null, w: 0, h: 0, anchor: [faceAnchor[0], faceAnchor[1]], r: faceAnchor[2] };
@@ -472,6 +477,8 @@ export function init(root: HTMLElement): () => void {
       gl.uniform1f(u.u_reveal, f.reveal!);
       gl.uniform1f(u.u_mask, f.mask!);
       gl.uniform1i(u.u_haveMacro, macro.tex ? 1 : 0);
+      gl.uniform4f(u.u_grade, grade[0], grade[1], grade[2], grade[3]);
+      gl.uniform1f(u.u_gradeRing, grade[4]);
     } else if (f.mode === 2) {
       const sw = scene.w || 1,
         sh = scene.h || 1;

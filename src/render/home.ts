@@ -278,14 +278,25 @@ function heroAndStory(): string {
     'data-ak-face-anchor': '0.55 0.32 0.0179', // Volodymyr Lymariev, Unsplash ugqI4poLV-g
     'data-ak-face-pos': '0.55 0.32',
     'data-ak-face-pos-phone': '0.57 0.32',
-    // hero options for review (?face=blue|bw|petal), src/ui/hero-face.ts
+    'data-ak-macro-grade': '0.7 1 0.96 0.8 0',
+    // one face per part of the day, by the hotel clock; ?face=amber|bw|petal|blue to force one
+    // (src/ui/hero-face.ts). grade = how the iris close-up is recoloured to match that face.
     'data-ak-face-alts': JSON.stringify({
+      amber: {
+        src: '/assets/gen/story/face-3200.webp',
+        small: imageSrc('story/story-01-eye-face', 1920),
+        anchor: '0.55 0.32 0.0179',
+        pos: '0.55 0.32',
+        phone: '0.57 0.32',
+        grade: '0.7 1 0.96 0.8 0',
+      },
       blue: {
         src: imageSrc('alternates/story-alt-eye-face-blue', 2560),
         small: imageSrc('alternates/story-alt-eye-face-blue', 1920),
         anchor: '0.385 0.424 0.018',
         pos: '0.385 0.42',
         phone: '0.38 0.3',
+        grade: '0.18 0.82 0.95 1.18 0',
       },
       bw: {
         src: imageSrc('alternates/story-alt-face-bw', 2560),
@@ -293,6 +304,7 @@ function heroAndStory(): string {
         anchor: '0.6447 0.564 0.0204',
         pos: '0.64 0.56',
         phone: '0.645 0.5',
+        grade: '0 1.02 1.02 1.02 0',
       },
       petal: {
         src: imageSrc('alternates/story-alt-face-petal', 2560),
@@ -300,6 +312,7 @@ function heroAndStory(): string {
         anchor: '0.6388 0.4 0.0333',
         pos: '0.64 0.4',
         phone: '0.64 0.4',
+        grade: '0.2 0.8 0.95 1.15 1.3',
       },
     }),
     'data-ak-macro': `${gen}/macro-4096.webp`,

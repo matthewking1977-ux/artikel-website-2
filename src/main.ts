@@ -116,6 +116,7 @@ function anchors(lenis: Lenis | null): void {
 }
 
 function boot() {
+  initHeroFace(); // first: it may swap the hero image
   const lenis = smoothScroll();
   (window as unknown as { __lenis?: Lenis | null }).__lenis = lenis;
   const nav = document.querySelector<HTMLElement>('[data-ak-module="nav"]');
@@ -124,7 +125,6 @@ function boot() {
   initClocks();
   bindSoundToggles();
   initSoundInvite();
-  initHeroFace();
   initForms();
   initCopy();
   initReveals();
