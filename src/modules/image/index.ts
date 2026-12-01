@@ -236,6 +236,8 @@ export function init(root: HTMLElement): () => void {
     set(chips, 1 - end);
     vfOn = 1 - smoothstep((s.uu - 5.85) / 0.1);
     vf?.setVisible(vfOn > 0.5);
+    // once the day is over the viewfinder goes and the normal pointer comes back
+    root.classList.toggle('is-vf-done', vfOn <= 0.5);
     if (hint) hint.style.opacity = vfOn.toFixed(3);
     const fr = frames[s.hour];
     const mins = Number(fr.time.slice(3)) + Math.min(9, Math.floor(clamp(s.f, 0, 1) * 10));
@@ -288,46 +290,122 @@ export function init(root: HTMLElement): () => void {
     overlays(progress);
   };
 
-  /** The visitor's frames as one contact sheet: a strip of film with each frame, its number,
-   *  hour and settings, saved as a PNG. Built from the roll in the DOM. */
-  const saveSheet = () => {
+  /** The visitor's frames as one contact sheet, saved as a PNG: the artikel: wordmark, the
+   *  date, each frame with its number, hour and settings, then the tagline and how to reach us.
+   *  Everything is read from the DOM: the roll, the wordmark sprite, the button's data-ak-sheet-*. */
+  const saveSheet = async () => {
     const items = Array.from(roll.querySelectorAll('li'));
-    if (!items.length) return;
+    if (!items.length || !saveBtn) return;
+    const d = saveBtn.dataset;
+    const sans = "'Archivo SemiExpanded', sans-serif";
+    const serif = "'Noto Serif Display', serif";
+    try {
+      await Promise.all([
+        document.fonts.load(`500 16px ${sans}`),
+        document.fonts.load(`italic 300 40px ${serif}`),
+      ]);
+    } catch {
+      /* system fonts will do */
+    }
     const fw = 480,
       fh = 320,
-      gap = 28,
-      pad = 56,
+      gap = 32,
+      pad = 88,
+      capH = 76,
       cols = Math.min(3, items.length),
-      rows = Math.ceil(items.length / cols);
-    const cw = pad * 2 + cols * fw + (cols - 1) * gap;
-    const ch = pad * 2 + 64 + rows * (fh + 64) + (rows - 1) * gap;
+      rows = Math.ceil(items.length / cols),
+      headH = 150,
+      footH = 210;
+    const cw = pad * 2 + 3 * fw + 2 * gap;
+    const gridH = rows * (fh + capH) + (rows - 1) * gap;
+    const ch = pad + headH + gridH + footH + pad * 0.6;
     const c = document.createElement('canvas');
     c.width = cw;
     c.height = ch;
     const x = c.getContext('2d');
     if (!x) return;
-    const font = "'Archivo SemiExpanded', sans-serif";
+    const ink = '#f3efe6',
+      soft = 'rgb(243 239 230 / 0.62)',
+      faint = 'rgb(243 239 230 / 0.22)',
+      copper = '#d08a4c';
     x.fillStyle = '#0a120e';
     x.fillRect(0, 0, cw, ch);
-    x.fillStyle = '#f3efe6';
-    x.font = `500 26px ${font}`;
     x.textBaseline = 'alphabetic';
-    x.fillText(document.title || 'artikel:', pad, pad + 26);
+
+    // head: the wordmark (from the page's own sprite, never retyped) and the date
+    const sym = document.querySelector<SVGSymbolElement>('#ak-wordmark');
+    const path = sym?.querySelector('path')?.getAttribute('d');
+    const vb = sym
+      ?.getAttribute('viewBox')
+      ?.split(/[\s,]+/)
+      .map(Number);
+    const markH = 52;
+    if (path && vb && vb.length === 4) {
+      const k = markH / vb[3];
+      x.save();
+      x.translate(pad, pad);
+      x.scale(k, k);
+      x.translate(-vb[0], -vb[1]);
+      x.fillStyle = ink;
+      x.fill(new Path2D(path), 'evenodd');
+      x.restore();
+    }
+    x.font = `500 16px ${sans}`;
+    x.fillStyle = soft;
+    x.textAlign = 'right';
+    const date = new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Asia/Dubai',
+    }).format(new Date());
+    x.fillText(`${date} · Dubai`, cw - pad, pad + markH - 6);
+    x.textAlign = 'left';
+    x.fillStyle = faint;
+    x.fillRect(pad, pad + headH - 40, cw - pad * 2, 1);
+
+    // the frames, like a strip of film: frame, edge, number, hour and settings
+    const top = pad + headH;
+    const left = pad + ((3 - cols) * (fw + gap)) / 2;
     items.forEach((li, i) => {
       const cv = li.querySelector('canvas');
-      const cap = li.querySelector('figcaption')?.textContent ?? '';
-      const cx = pad + (i % cols) * (fw + gap);
-      const cy = pad + 64 + Math.floor(i / cols) * (fh + 64 + gap);
+      const [line1 = '', line2 = ''] = (li.querySelector('figcaption')?.textContent ?? '').split('\n');
+      const cx = left + (i % cols) * (fw + gap);
+      const cy = top + Math.floor(i / cols) * (fh + capH + gap);
       if (cv) x.drawImage(cv, cx, cy, fw, fh);
       x.strokeStyle = 'rgb(243 239 230 / 0.35)';
       x.lineWidth = 1;
-      x.strokeRect(cx - 3.5, cy - 3.5, fw + 7, fh + 7);
-      x.fillStyle = '#d08a4c';
-      x.font = `500 15px ${font}`;
-      x.fillText(String(i + 1).padStart(2, '0'), cx, cy + fh + 30);
-      x.fillStyle = 'rgb(243 239 230 / 0.8)';
-      x.fillText(cap.replace(/\n/, '     ').replace(/\s{2}(?=\S)/g, '   '), cx + 40, cy + fh + 30);
+      x.strokeRect(cx - 4.5, cy - 4.5, fw + 9, fh + 9);
+      x.font = `500 15px ${sans}`;
+      x.fillStyle = copper;
+      x.fillText(String(i + 1).padStart(2, '0'), cx, cy + fh + 34);
+      x.fillStyle = ink;
+      x.fillText(line1, cx + 40, cy + fh + 34);
+      x.fillStyle = soft;
+      x.fillText(line2.replace(/\s{2,}/g, '   '), cx + 40, cy + fh + 58);
     });
+
+    // foot: the tagline (with the copper italic "art") and how to reach us
+    const fy = top + gridH + 64;
+    x.fillStyle = faint;
+    x.fillRect(pad, fy, cw - pad * 2, 1);
+    const tag = (d.akSheetTagline ?? '').split(/\*(.+?)\*/);
+    let tx = pad;
+    x.font = `italic 300 40px ${serif}`;
+    tag.forEach((part, j) => {
+      x.fillStyle = j % 2 ? copper : ink;
+      x.fillText(part, tx, fy + 84);
+      tx += x.measureText(part).width;
+    });
+    x.font = `500 16px ${sans}`;
+    x.textAlign = 'right';
+    const contact = [d.akSheetEmail, d.akSheetPhone, d.akSheetSite].filter(Boolean).join('   ·   ');
+    x.fillStyle = ink;
+    x.fillText(contact, cw - pad, fy + 74);
+    x.fillStyle = soft;
+    if (d.akSheetVisit) x.fillText(d.akSheetVisit, cw - pad, fy + 102);
+    x.textAlign = 'left';
+
     c.toBlob((blob) => {
       if (!blob) return;
       const a = document.createElement('a');
@@ -339,6 +417,8 @@ export function init(root: HTMLElement): () => void {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, 'image/png');
   };
+
+  const onSave = () => void saveSheet();
 
   // ---- go ----
   let tween: gsap.core.Tween | null = null;
@@ -410,7 +490,7 @@ export function init(root: HTMLElement): () => void {
   }
   stage.addEventListener('ak:vf-move', onVfMove);
   stage.addEventListener('click', takeShot);
-  saveBtn?.addEventListener('click', saveSheet);
+  saveBtn?.addEventListener('click', onSave);
   if (saveBtn) saveBtn.hidden = false;
   root.addEventListener('click', onChipClick, true);
   root.addEventListener('keydown', onChipKey, true);
@@ -469,7 +549,7 @@ export function init(root: HTMLElement): () => void {
     root.classList.remove('is-vf');
     if (hint) hint.hidden = true;
     if (rollLine) rollLine.hidden = true;
-    saveBtn?.removeEventListener('click', saveSheet);
+    saveBtn?.removeEventListener('click', onSave);
     if (saveBtn) saveBtn.hidden = true;
     for (const el of [word, rollLine, chips, ...frames.map((f) => f.caption)]) {
       if (!el) continue;

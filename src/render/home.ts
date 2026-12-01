@@ -85,7 +85,7 @@ function image(): string {
 <ol class="frames" data-ak-hour-panels>${frames}</ol>
 ${chapterWord('image', copy.image.word, copy.image.def, copy.image.services)}
 <p class="vf-roll-line t-lead js-only" hidden data-ak-roll-line><em>${esc(copy.image.roll)}</em></p>
-<button type="button" class="vf-save link js-only" hidden data-ak-save>${esc(copy.image.save)} ${arrow()}</button>
+<button type="button" class="vf-save link js-only" hidden data-ak-save data-ak-sheet-tagline="${esc(copy.hero.tagline)}" data-ak-sheet-email="${esc(copy.footer.email)}" data-ak-sheet-phone="${esc(copy.footer.phone)}" data-ak-sheet-visit="${esc(copy.footer.visit)}" data-ak-sheet-site="artikeluae.com">${esc(copy.image.save)} ${arrow()}</button>
 <p class="vf-hint label js-only" hidden data-ak-hint data-desktop="${esc(copy.image.hintDesktop)}" data-mobile="${esc(copy.image.hintMobile)}"></p>
 </div>
 </section>`;
@@ -301,9 +301,9 @@ function heroAndStory(): string {
       bw: {
         src: imageSrc('alternates/story-alt-face-bw', 2560),
         small: imageSrc('alternates/story-alt-face-bw', 1920),
-        anchor: '0.6447 0.564 0.0204 3.15',
-        pos: '0.64 0.56',
-        phone: '0.645 0.5',
+        anchor: '0.6488 0.5771 0.0141 3.8',
+        pos: '0.65 0.58',
+        phone: '0.65 0.5',
         grade: '0 1.02 1.02 1.02 0',
       },
       petal: {

@@ -168,6 +168,14 @@
     cursor: auto;
   }
 }
+/* the contact sheet: the viewfinder has gone, so the pointer comes back */
+.is-vf.is-vf-done > .wrap,
+.is-vf.is-vf-done .frame {
+  cursor: auto;
+}
+.is-vf .vf-save {
+  cursor: pointer;
+}
 .vf-canvas {
   position: absolute;
   inset: 0;
