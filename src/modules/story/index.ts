@@ -16,6 +16,8 @@ import { VS, FS } from './shader';
 type Vec2 = [number, number];
 interface Eye {
   tex: WebGLTexture | null;
+  /** iris radius, in pupil radii (the close-up is matched to the face by the iris, not the pupil) */
+  k: number;
   w: number;
   h: number;
   anchor: Vec2;
@@ -157,8 +159,22 @@ export function init(root: HTMLElement): () => void {
   const grade = g.length === 5 && !g.some(isNaN) ? g : [1, 1, 1, 1, 0];
   const faceAnchor = parse(golden ? ds.akGoldenAnchor : ds.akFaceAnchor);
   const macroAnchor = parse(ds.akMacroAnchor);
-  const face: Eye = { tex: null, w: 0, h: 0, anchor: [faceAnchor[0], faceAnchor[1]], r: faceAnchor[2] };
-  const macro: Eye = { tex: null, w: 0, h: 0, anchor: [macroAnchor[0], macroAnchor[1]], r: macroAnchor[2] };
+  const face: Eye = {
+    tex: null,
+    w: 0,
+    h: 0,
+    anchor: [faceAnchor[0], faceAnchor[1]],
+    r: faceAnchor[2],
+    k: faceAnchor[3] || 3.2,
+  };
+  const macro: Eye = {
+    tex: null,
+    w: 0,
+    h: 0,
+    anchor: [macroAnchor[0], macroAnchor[1]],
+    r: macroAnchor[2],
+    k: macroAnchor[3] || 3.45,
+  };
   const scene = { tex: null as WebGLTexture | null, w: 0, h: 0, depth: null as WebGLTexture | null };
   let alive = true;
   const jobs: Array<() => boolean> = []; // strip uploads, one step per frame
@@ -372,7 +388,8 @@ export function init(root: HTMLElement): () => void {
         mask = 0;
       if (macro.w) {
         const mc = cover(macro.w, macro.h, 0.5, 0.5);
-        const sM = R / (macro.r * mc.S[0]);
+        // scale the close-up so its iris lands exactly on the face's iris
+        const sM = (R * face.k) / (macro.r * macro.k * mc.S[0]);
         macroS = [mc.S[0] * sM, mc.S[1] * sM];
         macroT = [C[0] - macro.anchor[0] * macroS[0], C[1] - macro.anchor[1] * macroS[1]];
         // the handover runs while the pupil grows from 16% to 34% of the short side
@@ -381,7 +398,8 @@ export function init(root: HTMLElement): () => void {
           0,
           1,
         );
-        if (h > 0) reveal = R * (1 + 6 * Math.pow(h, 1.6));
+        // the close-up grows out from the pupil but never past the face's own iris
+        if (h > 0) reveal = Math.min(R * (1 + 6 * Math.pow(h, 1.6)), R * face.k * 0.98);
         mask = smoothstep(h / 0.4);
       }
       // the last stretch is all pupil: make it exactly black

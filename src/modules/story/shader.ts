@@ -201,7 +201,7 @@ void main() {
     float pupil = smoothstep(u_R * 1.012, u_R * 0.96, dist);
     col = mix(col, BLACK, pupil * u_mask);
     if (u_haveMacro == 1 && u_reveal > 0.0) {
-      float soft = max(u_reveal * 0.18, 4.0 * u_dpr);
+      float soft = max(u_reveal * 0.07, 3.0 * u_dpr); // a soft limbus where the two irises meet
       float rv = smoothstep(u_reveal + soft, u_reveal - soft, dist);
       vec3 m = texture(u_macro, clamp((px - u_macroT) / u_macroS, 0.0, 1.0), -0.5).rgb;
       // grade the close-up towards the face's own iris

@@ -267,7 +267,7 @@ ${programmeCard(ex)}
 /**
  * Hero + Story as one pinned WebGL sequence (docs/04 §1, src/modules/story). The two sections stay
  * complete static layouts; the wrapper only carries what the shader needs. Anchors are fractions of
- * each image; pupil radii are fractions of the image width.
+ * each image; pupil radii are fractions of the image width; the 4th value is the iris radius in pupil radii.
  */
 function heroAndStory(): string {
   const gen = '/assets/gen/story';
@@ -275,7 +275,7 @@ function heroAndStory(): string {
     'data-ak-module': 'story',
     'data-ak-face': `${gen}/face-3200.webp`,
     'data-ak-face-small': imageSrc('story/story-01-eye-face', 1920),
-    'data-ak-face-anchor': '0.55 0.32 0.0179', // Volodymyr Lymariev, Unsplash ugqI4poLV-g
+    'data-ak-face-anchor': '0.55 0.32 0.0179 3.7', // Volodymyr Lymariev, Unsplash ugqI4poLV-g
     'data-ak-face-pos': '0.55 0.32',
     'data-ak-face-pos-phone': '0.57 0.32',
     'data-ak-macro-grade': '0.7 1 0.96 0.8 0',
@@ -285,7 +285,7 @@ function heroAndStory(): string {
       amber: {
         src: '/assets/gen/story/face-3200.webp',
         small: imageSrc('story/story-01-eye-face', 1920),
-        anchor: '0.55 0.32 0.0179',
+        anchor: '0.55 0.32 0.0179 3.7',
         pos: '0.55 0.32',
         phone: '0.57 0.32',
         grade: '0.7 1 0.96 0.8 0',
@@ -293,7 +293,7 @@ function heroAndStory(): string {
       blue: {
         src: imageSrc('alternates/story-alt-eye-face-blue', 2560),
         small: imageSrc('alternates/story-alt-eye-face-blue', 1920),
-        anchor: '0.385 0.424 0.018',
+        anchor: '0.385 0.424 0.018 3',
         pos: '0.385 0.42',
         phone: '0.38 0.3',
         grade: '0.18 0.82 0.95 1.18 0',
@@ -301,7 +301,7 @@ function heroAndStory(): string {
       bw: {
         src: imageSrc('alternates/story-alt-face-bw', 2560),
         small: imageSrc('alternates/story-alt-face-bw', 1920),
-        anchor: '0.6447 0.564 0.0204',
+        anchor: '0.6447 0.564 0.0204 3.15',
         pos: '0.64 0.56',
         phone: '0.645 0.5',
         grade: '0 1.02 1.02 1.02 0',
@@ -309,15 +309,15 @@ function heroAndStory(): string {
       petal: {
         src: imageSrc('alternates/story-alt-face-petal', 2560),
         small: imageSrc('alternates/story-alt-face-petal', 1920),
-        anchor: '0.6388 0.4 0.0333',
-        pos: '0.64 0.4',
-        phone: '0.64 0.4',
+        anchor: '0.6386 0.4198 0.0273 1.6',
+        pos: '0.64 0.42',
+        phone: '0.64 0.42',
         grade: '0.2 0.8 0.95 1.15 1.3',
       },
     }),
     'data-ak-macro': `${gen}/macro-4096.webp`,
     'data-ak-macro-small': `${gen}/macro-2048.webp`,
-    'data-ak-macro-anchor': '0.502 0.3947 0.0815',
+    'data-ak-macro-anchor': '0.502 0.3947 0.0815 3.45',
     'data-ak-golden': `${gen}/golden-1926.webp`,
     'data-ak-golden-anchor': '0.535 0.4373 0.0713',
     'data-ak-scene': imageSrc('image/image-01-dawn', 2560),
