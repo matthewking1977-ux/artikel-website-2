@@ -349,6 +349,16 @@ function soundInvite(): string {
 </aside>`;
 }
 
+/** Single sections for the client showcase (showcase/*.html): each chapter on its own page. */
+export const PIECES = {
+  story: () => heroAndStory(),
+  image: () => image(),
+  sound: () => sound(),
+  stay: () => stay(),
+  checkin: () => checkin(),
+} as const;
+export type PieceName = keyof typeof PIECES;
+
 export function renderHome(): string {
   const main = [
     heroAndStory(),

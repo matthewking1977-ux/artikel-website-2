@@ -60,6 +60,12 @@ export default defineConfig({
         index: resolve(import.meta.dirname, 'index.html'),
         exhibition: resolve(import.meta.dirname, 'exhibition.html'),
         about: resolve(import.meta.dirname, 'about.html'),
+        ...Object.fromEntries(
+          ['index', 'story', 'image', 'sound', 'stay', 'checkin'].map((n) => [
+            `showcase-${n}`,
+            resolve(import.meta.dirname, `showcase/${n}.html`),
+          ]),
+        ),
       },
     },
   },

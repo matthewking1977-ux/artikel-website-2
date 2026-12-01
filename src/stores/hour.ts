@@ -50,7 +50,9 @@ export function hourForDubaiTime(h: number): Hour {
   return 'night';
 }
 
-let current: Hour = hourForDubaiTime(dubaiTime().h);
+// ?hour=golden (etc.) starts the page at that hour; used by the client showcase pages.
+const forced = new URLSearchParams(location.search).get('hour') as Hour | null;
+let current: Hour = forced && HOURS.includes(forced) ? forced : hourForDubaiTime(dubaiTime().h);
 let lastSource: HourSource = 'init';
 
 export function getHour(): Hour {

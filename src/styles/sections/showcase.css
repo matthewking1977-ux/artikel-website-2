@@ -1,0 +1,115 @@
+/* Client showcase (showcase/*.html): one chapter per page, no site nav or footer. */
+.showcase-bar {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--margin);
+  color: var(--ak-bone);
+  background: linear-gradient(rgb(10 18 14 / 0.55), transparent);
+}
+.showcase-bar__logo {
+  display: block;
+  color: inherit;
+}
+.showcase-bar__logo .wordmark {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.showcase-bar ul {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.showcase-bar a {
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--t-small);
+}
+.showcase-bar li a {
+  opacity: 0.7;
+  padding-block: 6px;
+  border-bottom: 1px solid transparent;
+}
+.showcase-bar li a:hover,
+.showcase-bar li a:focus-visible {
+  opacity: 1;
+}
+.showcase-bar li a[aria-current='page'] {
+  opacity: 1;
+  border-bottom-color: var(--ak-copper);
+}
+.showcase-bar__n {
+  color: var(--ak-copper-lift);
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+
+.showcase-end {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  background: var(--ak-night);
+  color: var(--ak-bone);
+}
+.showcase-end__link {
+  font-family: var(--ak-font-display);
+  font-size: var(--t-h2);
+  font-weight: 300;
+  color: inherit;
+  text-decoration: none;
+}
+.showcase-end__link:hover .showcase-bar__n,
+.showcase-end__link:focus-visible .showcase-bar__n {
+  color: var(--ak-bone);
+}
+
+.showcase-index {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 56px;
+  padding: var(--margin);
+  background: var(--ak-night);
+  color: var(--ak-bone);
+}
+.showcase-index__logo {
+  height: 56px;
+  width: auto;
+  align-self: flex-start;
+  color: var(--ak-bone);
+}
+.showcase-index__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.showcase-index__list a {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--ak-font-display);
+  font-weight: 300;
+  font-size: var(--t-display);
+  line-height: 1.1;
+}
+.showcase-index__list a:hover .showcase-index__name,
+.showcase-index__list a:focus-visible .showcase-index__name {
+  color: var(--ak-copper-lift);
+}
+.showcase-index__list .showcase-bar__n {
+  font-family: var(--ak-font-text);
+  font-size: var(--t-label);
+}

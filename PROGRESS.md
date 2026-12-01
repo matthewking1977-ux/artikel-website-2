@@ -288,3 +288,7 @@ Matt's ten tweaks from his review of Phases 0–8.
 - The macro iris is graded in the shader to match each face (`u_grade`, `u_gradeRing`; the values are in `data-ak-face-alts`).
 - Static HTML and no-JS visitors get the amber face. JS swaps the image for the other hours, so the hero image is downloaded twice on those hours. Before launch, choose the face at the server/CDN (or in Webflow) instead.
 - Episodes 1–6: titles, series and dates come from the YouTube pages. Durations are [TBC], and so is the date for episode 3.
+
+## Client showcase (2026-12-01)
+
+For the pitch to artikel:, each home-page chapter also runs on a page of its own, with no site nav or footer: `/showcase/` (index), `/showcase/story`, `/showcase/image`, `/showcase/sound`, `/showcase/stay`, `/showcase/checkin`. A thin bar links the pieces and an end card leads to the next one. The sections are the home page's own markup (`PIECES` in `src/render/home.ts`, rendered by `src/render/showcase.ts`), so nothing is duplicated. `?hour=dawn|morning|midday|golden|dusk|night` starts any page at that hour (`src/stores/hour.ts`). The bar's labels reuse the nav copy.
