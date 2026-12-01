@@ -27,7 +27,7 @@ ${picture('story/story-01-eye-face', {
 const CROP: Record<string, number> = { '135 mm': 0.18, '85 mm': 0.3, '50 mm': 0.52, '24 mm': 1 };
 
 function story(): string {
-  const scene = 'image/image-01-dawn';
+  const scene = 'story/story-06-scene-dawn'; // the Story keeps its own room (the depth map is drawn for it)
   const stops = copy.story.stops
     .map((s, i) => {
       const scale = (1 / Math.sqrt(CROP[s.focal])).toFixed(3);
@@ -320,7 +320,7 @@ function heroAndStory(): string {
     'data-ak-macro-anchor': '0.502 0.3947 0.0815 3.45',
     'data-ak-golden': `${gen}/golden-1926.webp`,
     'data-ak-golden-anchor': '0.535 0.4373 0.0713',
-    'data-ak-scene': imageSrc('image/image-01-dawn', 2560),
+    'data-ak-scene': imageSrc('story/story-06-scene-dawn', 2560),
     'data-ak-scene-depth': '/assets/gen/depth/dawn.png',
     'data-ak-scene-alt': `${gen}/btl-2560.webp`,
     'data-ak-scene-alt-depth': `${gen}/btl-depth.png`,

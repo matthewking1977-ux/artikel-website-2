@@ -10,11 +10,10 @@ All reference images are sorted, renamed and resized into `public/assets/ref/` (
 | Story | `story/story-02-eye-macro.jpg` | Deep zoom into the pupil | Pupil anchor **x 0.501, y 0.395**, radius ≈ 0.08 × width; tiny highlights inside the pupil must be masked to black |
 | Story | `story/story-03-lens-ring.jpg` | **Look reference** for lens-element rendering (glass torus, chromatic edges) | Not shown directly |
 | Story | `story/story-04-lens-elements.jpg` | **Look reference** for stacked glass elements | Not shown directly |
-| Story | `image/image-01-dawn.jpg` | Scene behind the lens (default, so it hands over seamlessly to Image) | Needs a depth map (`scripts/depth`) |
+| Story | `story/story-06-scene-dawn.jpg` | Scene behind the lens (the previous Image dawn room, kept for the Story because its depth map is drawn for it) | Depth map `public/assets/gen/depth/dawn.png` |
 | Story | `story/story-05-behind-the-lens.jpg` | Alternate scene with stronger depth layering (blue hour) | Try both |
-| Image | `image/image-01-dawn.jpg` … `image-06-night.jpg` | Six hours | Six different rooms. Production should be **one room relit** (Higgsfield H4) or **artikel:'s own photography** (brief risk 4) |
-| Image | `image-03-midday.jpg` | Aerial pool, the one exterior | Deliberate break: midday is outside |
-| Image | `image-06-night.jpg` | Night skyline | Shows the Kuala Lumpur skyline. Fine for the concept, but swap for a Dubai/neutral night view before launch |
+| Image | `image/image-01-dawn.jpg` … `image-06-night.jpg` | Six hours (Matt's picks, 2026-12-01) | Six different places. Production should be **one room relit** (Higgsfield H4) or **artikel:'s own photography** (brief risk 4) |
+| Image | `image-03-midday.jpg`, `image-04-golden-hour.jpg`, `image-06-night.jpg` | Pool garden from above; Dubai towers at sunset; Downtown Dubai at night | The exteriors |
 | Sound | none in the references | Plate is real-time WebGL; record player is Higgsfield H6 | |
 | Stay | `stay/stay-01…06-*.jpg` | Six textures | Matched to the client's hour/texture table |
 | Exhibition | none yet | Pattie's 30 prints and 40 images | **Supplied by Pattie's team (Q3)** |
@@ -70,12 +69,19 @@ Attribution isn't required by the Unsplash licence, but keep this list for the r
 | `alternates/story-alt-behind-lens-suite.jpg` | `zyanya-citlalli-oZVzoUb1Y0E-unsplash.jpg` | Zyanya Citlalli | https://unsplash.com/photos/oZVzoUb1Y0E | Unsplash licence (free) |
 | `alternates/story-alt-eye-golden.jpg` | `venti-views-b8INVgmLEZY-unsplash.jpg` | Venti Views | https://unsplash.com/photos/b8INVgmLEZY | Unsplash licence (free) |
 | `alternates/story-alt-eye-side.jpg` | `umesh-soni-EGNQODiDM5Q-unsplash.jpg` | Umesh Soni | https://unsplash.com/photos/EGNQODiDM5Q | Unsplash licence (free) |
-| `image/image-01-dawn.jpg` | `rocky-xiong-E2kp67ToWoY-unsplash.jpg` | Rocky Xiong | https://unsplash.com/photos/E2kp67ToWoY | Unsplash licence (free) |
-| `image/image-02-morning.jpg` | `olexandr-ignatov-w72a24brINI-unsplash.jpg` | Olexandr Ignatov | https://unsplash.com/photos/w72a24brINI | Unsplash licence (free) |
-| `image/image-03-midday.jpg` | `zetong-li-rbFxv8GUEt4-unsplash.jpg` | Zetong Li | https://unsplash.com/photos/rbFxv8GUEt4 | Unsplash licence (free) |
-| `image/image-04-golden-hour.jpg` | `jamie-pilgrim-YVjBHGx4mZs-unsplash.jpg` | Jamie Pilgrim | https://unsplash.com/photos/YVjBHGx4mZs | Unsplash licence (free) |
-| `image/image-05-dusk.jpg` | `andraes-arteaga-7FweK4uGEX4-unsplash.jpg` | Andraes Arteaga | https://unsplash.com/photos/7FweK4uGEX4 | Unsplash licence (free) |
-| `image/image-06-night.jpg` | `vincent-yap-gl5a7zrkE-I-unsplash.jpg` | Vincent Yap | https://unsplash.com/photos/gl5a7zrkE-I | Unsplash licence (free) |
+| `image/image-01-dawn.jpg` | `erik-mclean-jbwrqHBZPUY-unsplash.jpg` | Erik Mclean | https://unsplash.com/photos/jbwrqHBZPUY | Unsplash licence (free) |
+| `alternates/image-prev-01-dawn.jpg` | `rocky-xiong-E2kp67ToWoY-unsplash.jpg` | Rocky Xiong | https://unsplash.com/photos/E2kp67ToWoY | Unsplash licence (free) |
+| `story/story-06-scene-dawn.jpg` | `rocky-xiong-E2kp67ToWoY-unsplash.jpg` | Rocky Xiong | https://unsplash.com/photos/E2kp67ToWoY | Unsplash licence (free) |
+| `image/image-02-morning.jpg` | `miguel-dominguez-CXBepxJHhr0-unsplash.jpg` | Miguel Dominguez | https://unsplash.com/photos/CXBepxJHhr0 | Unsplash licence (free) |
+| `alternates/image-prev-02-morning.jpg` | `olexandr-ignatov-w72a24brINI-unsplash.jpg` | Olexandr Ignatov | https://unsplash.com/photos/w72a24brINI | Unsplash licence (free) |
+| `image/image-03-midday.jpg` | `chuttersnap-B-lo8NXmDTQ-unsplash.jpg` | CHUTTERSNAP | https://unsplash.com/photos/B-lo8NXmDTQ | Unsplash licence (free) |
+| `alternates/image-prev-03-midday.jpg` | `zetong-li-rbFxv8GUEt4-unsplash.jpg` | Zetong Li | https://unsplash.com/photos/rbFxv8GUEt4 | Unsplash licence (free) |
+| `image/image-04-golden-hour.jpg` | `simon-infanger-kbzE9BrHZf0-unsplash.jpg` | Simon Infanger | https://unsplash.com/photos/kbzE9BrHZf0 | Unsplash licence (free) |
+| `alternates/image-prev-04-golden-hour.jpg` | `jamie-pilgrim-YVjBHGx4mZs-unsplash.jpg` | Jamie Pilgrim | https://unsplash.com/photos/YVjBHGx4mZs | Unsplash licence (free) |
+| `image/image-05-dusk.jpg` | `leo-okuyama-_IoSzDdxvIo-unsplash.jpg` | Leo Okuyama | https://unsplash.com/photos/_IoSzDdxvIo | Unsplash licence (free) |
+| `alternates/image-prev-05-dusk.jpg` | `andraes-arteaga-7FweK4uGEX4-unsplash.jpg` | Andraes Arteaga | https://unsplash.com/photos/7FweK4uGEX4 | Unsplash licence (free) |
+| `image/image-06-night.jpg` | `ravi-kumar-lEtNRV6N4K4-unsplash.jpg` | Ravi Kumar | https://unsplash.com/photos/lEtNRV6N4K4 | Unsplash licence (free) |
+| `alternates/image-prev-06-night.jpg` | `vincent-yap-gl5a7zrkE-I-unsplash.jpg` | Vincent Yap | https://unsplash.com/photos/gl5a7zrkE-I | Unsplash licence (free) |
 | `stay/stay-01-dawn-linen.jpg` | `sincerely-media-9nhxEa3PK30-unsplash.jpg` | Sincerely Media | https://unsplash.com/photos/9nhxEa3PK30 | Unsplash licence (free) |
 | `stay/stay-02-morning-cotton.jpg` | `karolina-grabowska-vZke0fzGOOQ-unsplash.jpg` | Karolina Grabowska | https://unsplash.com/photos/vZke0fzGOOQ | Unsplash licence (free) |
 | `stay/stay-03-midday-marble.jpg` | `augustine-wong-li0iC0rjvvg-unsplash.jpg` | Augustine Wong | https://unsplash.com/photos/li0iC0rjvvg | Unsplash licence (free) |
