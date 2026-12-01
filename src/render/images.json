@@ -24,6 +24,19 @@
     "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADwAwCdASoYABAAPu1kqU2ppaQiMAgBMB2JYgCsAB6+Ja+uiS/fxRRQAP4jUPqQ6t/qdde4WvL0wCLssXLQwHGvbTCP8oSkXkZg9CCYMTh/8NAloDzn2iA4RUr/OxiU7fut6hUuVlf1zSM10VMMZMyedPWVlAAA",
     "dominant": "rgb(88 104 120)"
   },
+  "alternates/image-alt-golden-towers": {
+    "width": 2560,
+    "height": 1707,
+    "widths": [
+      640,
+      1280,
+      1920,
+      2560
+    ],
+    "base": "/assets/img/alternates/image-alt-golden-towers",
+    "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoYABAAPu1mqk4ppaOiMAgBMB2JZACdAGMifq7ahJdnHfrYAP769t82Pqp85VsLzan8HuvYJWWgtebezkGVdM3EX1W+9cEquk5JOLeQ3WHwZ36Kz1M6tXgfQZcfGy5G6tLpUQgcfhQynYAAAAA=",
+    "dominant": "rgb(24 40 40)"
+  },
   "alternates/image-alt-morning-mist": {
     "width": 2560,
     "height": 1710,
@@ -404,8 +417,8 @@
       2560
     ],
     "base": "/assets/img/image/image-04-golden-hour",
-    "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoYABAAPu1mqk4ppaOiMAgBMB2JZACdAGMifq7ahJdnHfrYAP769t82Pqp85VsLzan8HuvYJWWgtebezkGVdM3EX1W+9cEquk5JOLeQ3WHwZ36Kz1M6tXgfQZcfGy5G6tLpUQgcfhQynYAAAAA=",
-    "dominant": "rgb(24 40 40)"
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYABAAPu1kqU2ppaQiMAgBMB2JZgCdLwAB0Uf2FQ6ZLYYgAP5Ae7jOAcjwZIa5XcZhvkAPXmnBqLMJdJp0cde0EAO4aLqqhCLkAIV6JF2I5/nCIxXiPOWmwAA=",
+    "dominant": "rgb(8 8 8)"
   },
   "image/image-05-dusk": {
     "width": 2560,
