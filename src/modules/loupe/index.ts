@@ -23,7 +23,7 @@ export type LoupeOptions = {
    *  drawn on the canvas (object-fit: cover, mapped from its on-screen box). */
   backdrop?: () => { src: string; rect: DOMRect; img?: HTMLImageElement } | null;
   /** Paint mode: a white-on-transparent bitmap of the target, and its tint. */
-  paint?: { src: string; color: () => string; alpha?: () => number };
+  paint?: { src: string | (() => string); color: () => string; alpha?: () => number };
   bgZoom?: number;
   keyboard?: boolean;
   className?: string;
@@ -52,6 +52,26 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
   let octx: CanvasRenderingContext2D | null = null;
   let bitmap: HTMLImageElement | null = null;
   let bitmapReady = false;
+  let bitmapSrc = '';
+  /** Load the bitmap for the current src (it can change, e.g. one print per hour). The old one
+   *  keeps drawing until the new one has decoded. */
+  const ensureBitmap = () => {
+    if (!paint) return;
+    const want = typeof paint.src === 'function' ? paint.src() : paint.src;
+    if (want === bitmapSrc) return;
+    bitmapSrc = want;
+    const im = new Image();
+    im.src = want;
+    void im
+      .decode()
+      .then(() => {
+        if (bitmapSrc !== want) return;
+        bitmap = im;
+        bitmapReady = true;
+        if (on) kick();
+      })
+      .catch(() => undefined);
+  };
   if (paint) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas = document.createElement('canvas');
@@ -64,17 +84,7 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
     stage.replaceWith(canvas);
     bg.remove();
     // fetch and decode the big bitmap in idle time, never on pointer-enter
-    const load = () => {
-      bitmap = new Image();
-      bitmap.src = paint.src;
-      void bitmap
-        .decode()
-        .then(() => {
-          bitmapReady = true;
-          if (on) kick();
-        })
-        .catch(() => undefined);
-    };
+    const load = () => ensureBitmap();
     const ric = (window as unknown as { requestIdleCallback?: (f: () => void) => number })
       .requestIdleCallback;
     if (ric) ric(load);
@@ -118,6 +128,7 @@ export function createLoupe(target: HTMLElement, o: LoupeOptions = {}): () => vo
       const oy = r.top + (r.height - im.naturalHeight * s) / 2;
       drawPart(ctx, im, (x - ox) / s, (y - oy) / s, size / 2 / bgZoom / s);
     }
+    if (bitmapSrc) ensureBitmap();
     if (bitmap && bitmapReady && octx && off) {
       const k = bitmap.naturalWidth / rect.width;
       octx.globalCompositeOperation = 'source-over';

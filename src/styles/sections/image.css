@@ -291,30 +291,89 @@
   display: none;
 }
 
-/* Your roll: up to six 3:2 thumbnails, 48 px tall */
+/* Your roll: up to six 3:2 thumbnails, 64 px tall, numbered like frames on a film strip. At the
+   end of the day the roll becomes the visitor's contact sheet: the frames grow, each with its
+   time and settings, and can be saved as one picture. */
 .vf-roll {
   position: absolute;
   z-index: 3;
   right: var(--gutter);
   bottom: 24px;
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
   pointer-events: none;
+  counter-reset: frame;
+  transition: opacity 0.4s;
 }
 .vf-roll li {
-  width: 72px;
-  height: 48px;
-  outline: 1px solid rgb(243 239 230 / 0.35);
-  outline-offset: 2px;
+  position: relative;
+  width: 96px;
+  counter-increment: frame;
   animation: vf-drop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.vf-roll li::before {
+  content: counter(frame, decimal-leading-zero);
+  position: absolute;
+  top: -18px;
+  left: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ak-copper);
+  font-variant-numeric: tabular-nums;
 }
 .vf-roll canvas {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 3 / 2;
+  height: auto;
+  outline: 1px solid rgb(243 239 230 / 0.35);
+  outline-offset: 2px;
+}
+.vf-roll figcaption {
+  display: none;
+}
+.vf-roll.is-sheet {
+  left: var(--gutter);
+  right: var(--gutter);
+  top: calc(36svh + 110px);
+  bottom: auto;
+  flex-wrap: wrap;
+  gap: 28px 16px;
+}
+.vf-roll.is-sheet li {
+  width: clamp(120px, 13vw, 200px);
+}
+.vf-roll.is-sheet figcaption {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgb(243 239 230 / 0.75);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.vf-save {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+@media (max-width: 767px) {
+  .vf-roll li {
+    width: 66px;
+  }
+  .vf-roll.is-sheet {
+    top: calc(30svh + 120px);
+    gap: 22px 10px;
+  }
+  .vf-roll.is-sheet li {
+    width: calc((100% - 20px) / 3);
+  }
 }
 @keyframes vf-drop {
   from {
@@ -329,8 +388,8 @@
   z-index: 4;
   top: 0;
   left: 0;
-  width: 120px;
-  height: 80px;
+  width: 240px;
+  height: 160px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s;
@@ -359,16 +418,16 @@
 }
 .vf__brackets path {
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 2;
   filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.5));
 }
 .vf__af {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border: 1.5px solid currentColor;
   border-radius: 1px;
   transition:
@@ -396,11 +455,13 @@
 .vf__readout {
   position: absolute;
   left: 50%;
-  top: calc(100% + 10px);
+  top: calc(100% + 12px);
   transform: translateX(-50%);
   margin: 0;
   white-space: pre;
-  color: rgb(243 239 230 / 0.9);
+  font-size: var(--t-small);
+  letter-spacing: 0.04em;
+  color: rgb(243 239 230 / 0.95);
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
 }
 .vf--fixed .vf__readout {

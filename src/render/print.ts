@@ -3,7 +3,7 @@
  * into the bitmaps the page shows (live SVG text this dense is far too slow to repaint). Ridge paths come from scripts/fingerprint
  * (src/modules/stay/fingerprint.svg.ts); each ridge longer than 40 px carries one line of the
  * microtext on a <textPath>, repeated until the ridge is full and fitted exactly with textLength.
- * Lines go round the whorl in order, so neighbouring ridges carry different hours.
+ * Each hour has its own print: its eight lines go round the whorl in order.
  * Shorter ridges are plain strokes. The text is aria-hidden here: the same lines are in a
  * visually hidden list next to the print.
  */
@@ -32,7 +32,9 @@ function fill(line: string, len: number): string {
   return s;
 }
 
-export function fingerprintSvg(idPrefix = 'fp'): string {
+/** With `only`, every ridge carries that hour's lines (one print per hour, Matt 2026-12-01);
+ *  without it, the lines go round the whorl through all six hours. */
+export function fingerprintSvg(idPrefix = 'fp', only?: string): string {
   const hourIds = (hoursData.hours as { id: string }[]).map((h) => h.id);
   const lines = microtext.lines as Record<string, string[]>;
   const defs: string[] = [];
@@ -46,9 +48,9 @@ export function fingerprintSvg(idPrefix = 'fp'): string {
     }
     const id = `${idPrefix}-${i}`;
     defs.push(`<path id="${id}" d="${p.d}"/>`);
-    const hour = hourIds[t % hourIds.length];
+    const hour = only ?? hourIds[t % hourIds.length];
     const pool = lines[hour];
-    const line = pool[Math.floor(t / hourIds.length) % pool.length];
+    const line = only ? pool[t % pool.length] : pool[Math.floor(t / hourIds.length) % pool.length];
     t++;
     text.push(
       `<text><textPath href="#${id}" textLength="${p.len}" lengthAdjust="spacing">${esc(fill(line, p.len))}</textPath></text>`,

@@ -277,7 +277,7 @@ export function footer(page: PageName): string {
           copy.ex.faqs,
         )}</a></li><li><a class="link" href="#terms">${esc(copy.ex.terms)}</a></li><li><a class="link" href="#privacy">${esc(
           copy.ex.privacy,
-        )}</a></li><li><a class="link" href="#" rel="noopener">${esc(copy.ex.instagram)}</a> <span class="tbc">[TBC: Q14]</span></li></ul>`
+        )}</a></li><li><a class="link" href="${esc(copy.footer.follow.find((f) => f.label === 'Instagram')?.href ?? '#')}" target="_blank" rel="noopener">${esc(copy.ex.instagram)}</a></li></ul>`
       : '';
   return `<footer class="footer" data-theme="racing" id="footer">
 <div class="footer__inner wrap">
@@ -288,8 +288,11 @@ export function footer(page: PageName): string {
     f.email,
   )}">${esc(f.email)}</a></p><p><a class="link" href="${f.phoneHref}">${esc(f.phone)}</a></p></div>
 <div class="footer__col"><h2 class="label footer__head">${esc(f.cols.follow)}</h2><ul>${f.follow
-    .map((s) => `<li><a class="link" href="#" target="_blank" rel="noopener">${esc(s)}${external()}</a></li>`)
-    .join('')}</ul><p class="tbc">[TBC: social URLs, Q14]</p></div>
+    .map(
+      (s) =>
+        `<li><a class="link" href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)}${external()}</a></li>`,
+    )
+    .join('')}</ul></div>
 ${
   page === 'exhibition'
     ? ''

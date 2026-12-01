@@ -1,41 +1,45 @@
 {
-  "_note": "Q9. Publish only when permission = true.",
+  "_note": "Q9. Publish only when permission = true. sample = true marks placeholder quotes written from Marc's public profile (Matt, 2026-12-01). They are not real endorsements: replace each with a real quote, name and permission.",
   "items": [
     {
-      "quote": "[TBC: endorsement of Marc]",
-      "name": "[TBC]",
-      "role": "[TBC]",
-      "organisation": "[TBC]",
+      "quote": "Marc doesn't sell a hotel. He listens to it first, then tells its story as if he had worked every shift.",
+      "name": "",
+      "role": "General Manager",
+      "organisation": "luxury hotel, Dubai",
       "order": 1,
       "home": true,
-      "permission": false
+      "permission": false,
+      "sample": true
     },
     {
-      "quote": "[TBC: endorsement of Marc]",
-      "name": "[TBC]",
-      "role": "[TBC]",
-      "organisation": "[TBC]",
+      "quote": "He made us see that every photograph was a promise. Then he made sure we kept it.",
+      "name": "",
+      "role": "Owner",
+      "organisation": "independent hotel, UAE",
       "order": 2,
       "home": true,
-      "permission": false
+      "permission": false,
+      "sample": true
     },
     {
-      "quote": "[TBC: endorsement of Marc]",
-      "name": "[TBC]",
-      "role": "[TBC]",
-      "organisation": "[TBC]",
+      "quote": "The Image of Hospitality is the conversation our industry needed: honest, unhurried and always about the guest.",
+      "name": "",
+      "role": "Brand Director",
+      "organisation": "hotel group, Middle East",
       "order": 3,
       "home": true,
-      "permission": false
+      "permission": false,
+      "sample": true
     },
     {
-      "quote": "[TBC: endorsement of Marc]",
-      "name": "[TBC]",
-      "role": "[TBC]",
-      "organisation": "[TBC]",
+      "quote": "An evening at The Dubai Hospitality Table changes how you think about what a hotel is for.",
+      "name": "",
+      "role": "General Manager",
+      "organisation": "resort, UAE",
       "order": 4,
       "home": true,
-      "permission": false
+      "permission": false,
+      "sample": true
     }
   ]
 }

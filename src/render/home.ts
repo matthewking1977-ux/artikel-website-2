@@ -11,7 +11,7 @@ ${picture('story/story-01-eye-face', {
   alt: '',
   priority: true,
   className: 'hero__img',
-  position: '38.5% 42%',
+  position: '55% 32%',
 })}
 <div class="vignette" aria-hidden="true"></div>
 </div>
@@ -37,7 +37,7 @@ function story(): string {
 ${picture(scene, { alt: '', sizes: '(min-width: 768px) 45vw, 100vw', className: 'stop__img' })}
 <span class="stop__readout label tnum" aria-hidden="true">${esc(s.focal)}&nbsp;&nbsp;${esc(s.aperture)}</span>
 </div>
-<figcaption><span class="label stop__n">${esc(s.focal)} · ${esc(s.aperture)}</span><span class="stop__line">${esc(s.line)}</span></figcaption>
+<figcaption><span class="label stop__n"><span class="stop__n-k">${esc(copy.story.lensLabel)}</span><span class="stop__n-v tnum">${esc(s.focal)} · ${esc(s.aperture)}</span></span><span class="stop__line">${esc(s.line)}</span></figcaption>
 </figure>
 </li>`.replace('<li class="stop"', `<li class="stop" style="--i:${i}"`);
     })
@@ -85,6 +85,7 @@ function image(): string {
 <ol class="frames" data-ak-hour-panels>${frames}</ol>
 ${chapterWord('image', copy.image.word, copy.image.def, copy.image.services)}
 <p class="vf-roll-line t-lead js-only" hidden data-ak-roll-line><em>${esc(copy.image.roll)}</em></p>
+<button type="button" class="vf-save link js-only" hidden data-ak-save>${esc(copy.image.save)} ${arrow()}</button>
 <p class="vf-hint label js-only" hidden data-ak-hint data-desktop="${esc(copy.image.hintDesktop)}" data-mobile="${esc(copy.image.hintMobile)}"></p>
 </div>
 </section>`;
@@ -274,7 +275,7 @@ function heroAndStory(): string {
     'data-ak-module': 'story',
     'data-ak-face': `${gen}/face-3200.webp`,
     'data-ak-face-small': imageSrc('story/story-01-eye-face', 1920),
-    'data-ak-face-anchor': '0.385 0.424 0.018',
+    'data-ak-face-anchor': '0.55 0.32 0.0179', // Volodymyr Lymariev, Unsplash ugqI4poLV-g
     'data-ak-macro': `${gen}/macro-4096.webp`,
     'data-ak-macro-small': `${gen}/macro-2048.webp`,
     'data-ak-macro-anchor': '0.502 0.3947 0.0815',

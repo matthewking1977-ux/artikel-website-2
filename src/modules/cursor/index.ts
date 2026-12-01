@@ -9,28 +9,34 @@ export interface Viewfinder {
   /** Centre and half-size in CSS px, relative to the host. */
   rect(): { x: number; y: number; hw: number; hh: number };
   setReadout(text: string): void;
+  readout(): string;
   setVisible(on: boolean): void;
   blink(): void;
   fine: boolean;
   destroy(): void;
 }
 
-const W = 120,
-  H = 80;
+const VB_W = 120,
+  VB_H = 80;
 
 export function createViewfinder(host: HTMLElement): Viewfinder {
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // a 3:2 frame, about a sixth of the stage wide (240 × 160 on a 1440 screen)
+  const W = Math.round(Math.min(300, Math.max(168, host.clientWidth / 6)) / 3) * 3;
+  const H = (W / 3) * 2;
   const el = document.createElement('div');
   el.className = `vf${fine ? ' vf--follow' : ' vf--fixed'}`;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `<div class="vf__frame">
-<svg class="vf__brackets" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" fill="none">
+<svg class="vf__brackets" viewBox="0 0 ${VB_W} ${VB_H}" preserveAspectRatio="none" fill="none">
 <path d="M1 17V1h20M99 1h20v16M119 63v16H99M21 79H1V63" vector-effect="non-scaling-stroke"/>
 </svg>
 <span class="vf__af"></span>
 <span class="vf__blink"></span>
 </div>
 <p class="vf__readout label tnum"></p>`;
+  el.style.width = `${W}px`;
+  el.style.height = `${H}px`;
   host.append(el);
   const readout = el.querySelector<HTMLElement>('.vf__readout')!;
 
@@ -99,6 +105,7 @@ export function createViewfinder(host: HTMLElement): Viewfinder {
     el,
     fine,
     rect: () => ({ x, y, hw: W / 2, hh: H / 2 }),
+    readout: () => readout.textContent ?? '',
     setReadout: (t) => {
       if (readout.textContent !== t) readout.textContent = t;
     },

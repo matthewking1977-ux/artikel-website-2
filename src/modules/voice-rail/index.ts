@@ -29,6 +29,21 @@ export function init(root: HTMLElement): () => void {
   const field = (k: string) => root.querySelector<HTMLElement>(`[data-ak-ep="${k}"]`);
   let youtube = cards.find((c) => c.getAttribute('aria-current') === 'true')?.dataset.akEpYoutube ?? '';
 
+  /** maxresdefault is missing for some videos (YouTube serves a 120 px grey stand-in). */
+  const fixThumb = () => {
+    const img = player.querySelector<HTMLImageElement>('[data-ak-thumb]');
+    if (!img) return;
+    const check = () => {
+      if (img.naturalWidth > 0 && img.naturalWidth <= 120)
+        img.src = img.src.replace('maxresdefault', 'hqdefault');
+    };
+    if (img.complete) check();
+    else img.addEventListener('load', check, { once: true });
+    img.addEventListener('error', () => (img.src = img.src.replace('maxresdefault', 'hqdefault')), {
+      once: true,
+    });
+  };
+
   const bindPlay = () => {
     const btn = player.querySelector<HTMLButtonElement>('[data-ak-play]');
     if (!btn) return;
@@ -64,6 +79,10 @@ export function init(root: HTMLElement): () => void {
       field(k)?.replaceChildren(cmsNode(v));
     youtube = d.akEpYoutube ?? '';
     player.innerHTML = facade;
+    const img = player.querySelector<HTMLImageElement>('[data-ak-thumb]');
+    if (img && !isTbc(youtube))
+      img.src = `https://i.ytimg.com/vi/${encodeURIComponent(youtube)}/maxresdefault.jpg`;
+    fixThumb();
     player.querySelector('[data-ak-play]')?.setAttribute('aria-label', `Play ${d.akEpNo ?? ''}`);
     bindPlay();
     if (setHash) history.replaceState(null, '', `#${card.id}`);
@@ -112,6 +131,7 @@ export function init(root: HTMLElement): () => void {
   rail.addEventListener('click', onClick);
   rail.addEventListener('dragstart', onDragStart);
 
+  fixThumb();
   bindPlay();
   const fromHash = cards.find((c) => `#${c.id}` === location.hash);
   if (fromHash) select(fromHash, false);

@@ -116,8 +116,8 @@
       },
       "stay": {
         "texture": "/assets/ref/stay/stay-04-golden-brass.jpg",
-        "printColor": "#0A120E",
-        "printOpacity": 0.85,
+        "printColor": "#F6E8CC",
+        "printOpacity": 0.92,
         "line": "The terrace faces west for a reason."
       }
     },

@@ -6,7 +6,7 @@ All reference images are sorted, renamed and resized into `public/assets/ref/` (
 
 | Section | File | Role | Notes |
 |---|---|---|---|
-| Story | `story/story-01-eye-face.jpg` | Hero still and opening frame (LCP) | Pupil anchor **x 0.385, y 0.42** |
+| Story | `story/story-01-eye-face.jpg` | Hero still and opening frame (LCP) | Pupil anchor **x 0.55, y 0.32, r 0.0179** |
 | Story | `story/story-02-eye-macro.jpg` | Deep zoom into the pupil | Pupil anchor **x 0.501, y 0.395**, radius ≈ 0.08 × width; tiny highlights inside the pupil must be masked to black |
 | Story | `story/story-03-lens-ring.jpg` | **Look reference** for lens-element rendering (glass torus, chromatic edges) | Not shown directly |
 | Story | `story/story-04-lens-elements.jpg` | **Look reference** for stacked glass elements | Not shown directly |
@@ -82,7 +82,9 @@ Attribution isn't required by the Unsplash licence, but keep this list for the r
 | `stay/stay-04-golden-brass.jpg` | `colin-watts-Hjp111tSqKc-unsplash.jpg` | Colin Watts | https://unsplash.com/photos/Hjp111tSqKc | Unsplash licence (free) |
 | `stay/stay-05-dusk-suede.jpg` | `noah-kroes-9Iju1D_znUw-unsplash.jpg` | Noah Kroes | https://unsplash.com/photos/9Iju1D_znUw | Unsplash licence (free) |
 | `stay/stay-06-night-silk.jpg` | `virginia-marinova-bMI4LiEDN0U-unsplash.jpg` | Virginia Marinova | https://unsplash.com/photos/bMI4LiEDN0U | Unsplash licence (free) |
-| `story/story-01-eye-face.jpg` | `amanda-dalbjorn-fvInY-Gh7sc-unsplash.jpg` | Amanda Dalbjorn | https://unsplash.com/photos/fvInY-Gh7sc | Unsplash licence (free) |
+| `story/story-01-eye-face.jpg` | `volodymyr-lymariev-ugqI4poLV-g-unsplash.jpg` (cropped 1095,1009 → 5295,3809) | Volodymyr Lymariev | https://unsplash.com/photos/ugqI4poLV-g | Unsplash licence (free). Amber eye to match the macro (Matt, 2026-12-01) |
+| `alternates/story-alt-eye-face-blue.jpg` | `amanda-dalbjorn-fvInY-Gh7sc-unsplash.jpg` | Amanda Dalbjorn | https://unsplash.com/photos/fvInY-Gh7sc | Unsplash licence (free). Previous hero |
+| `alternates/story-alt-eye-face-shutter-light.jpg` | `a-g-_7llTamuXV8-unsplash.jpg` | A. G. | https://unsplash.com/photos/_7llTamuXV8 | Unsplash licence (free) |
 | `story/story-02-eye-macro.jpg` | `colin-lloyd-suj3od1uMv8-unsplash.jpg` | Colin Lloyd | https://unsplash.com/photos/suj3od1uMv8 | Unsplash licence (free) |
 | `story/story-03-lens-ring.jpg` | `ant-rozetsky-Jzf8cyxg76g-unsplash.jpg` | Ant Rozetsky | https://unsplash.com/photos/Jzf8cyxg76g | Unsplash licence (free) |
 | `story/story-04-lens-elements.jpg` | `kamran-abdullayev-GS4p_l2_aow-unsplash.jpg` | Kamran Abdullayev | https://unsplash.com/photos/GS4p_l2_aow | Unsplash licence (free) |

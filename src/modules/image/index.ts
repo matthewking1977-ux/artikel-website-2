@@ -86,6 +86,7 @@ export function init(root: HTMLElement): () => void {
       hour: el.dataset.akHour as Hour,
       caption: el.querySelector<HTMLElement>('.frame__caption'),
       time: el.dataset.akTime ?? '',
+      label: el.querySelector('.frame__hour')?.textContent ?? '',
       readout: (el.dataset.akReadout ?? '').replace(/\s*·\s*/g, '  '),
       // the light travels away from the window: s = 0 at the window side
       dir: (dir === 'right' ? [-1, 0] : dir === 'top' ? [0, 1] : [1, 0]) as Vec2,
@@ -100,6 +101,7 @@ export function init(root: HTMLElement): () => void {
   const word = root.querySelector<HTMLElement>('.chapter-word');
   const rollLine = root.querySelector<HTMLElement>('[data-ak-roll-line]');
   const hint = root.querySelector<HTMLElement>('[data-ak-hint]');
+  const saveBtn = root.querySelector<HTMLButtonElement>('[data-ak-save]');
 
   // ---- textures: small first, larger on desktop ----
   let alive = true;
@@ -221,6 +223,16 @@ export function init(root: HTMLElement): () => void {
     set(word, end, (1 - end) * 56);
     dim.style.opacity = end.toFixed(3);
     set(rollLine, end * (roll.children.length ? 1 : 0));
+    // at the end of the day the roll becomes a contact sheet
+    roll.classList.toggle('is-sheet', end > 0.5 && roll.children.length > 0);
+    roll.style.opacity = roll.classList.contains('is-sheet')
+      ? end.toFixed(3)
+      : String(vfOn > 0.5 ? 1 : 1 - end);
+    set(saveBtn, end * (roll.children.length ? 1 : 0));
+    if (saveBtn) {
+      saveBtn.style.top = `${Math.round(roll.offsetTop + roll.offsetHeight + 28)}px`;
+      saveBtn.tabIndex = end > 0.5 && roll.children.length ? 0 : -1;
+    }
     set(chips, 1 - end);
     vfOn = 1 - smoothstep((s.uu - 5.85) / 0.1);
     vf?.setVisible(vfOn > 0.5);
@@ -247,9 +259,10 @@ export function init(root: HTMLElement): () => void {
     shutter();
     draw();
     const r = vf.rect();
+    // keep the frame at 480 × 320, enough for the saved contact sheet
     const thumb = document.createElement('canvas');
-    thumb.width = 144;
-    thumb.height = 96;
+    thumb.width = 480;
+    thumb.height = 320;
     const ctx = thumb.getContext('2d');
     ctx?.drawImage(
       canvas,
@@ -259,16 +272,72 @@ export function init(root: HTMLElement): () => void {
       r.hh * 2 * dpr,
       0,
       0,
-      144,
-      96,
+      480,
+      320,
     );
     const li = document.createElement('li');
-    li.append(thumb);
+    const cap = document.createElement('figcaption');
+    const fr = frames[state(progress).hour];
+    const [time, ...settings] = vf.readout().split(/\s{2,}/);
+    cap.textContent = `${fr.label} · ${time}\n${settings.join('  ')}`;
+    li.append(thumb, cap);
     roll.append(li);
     while (roll.children.length > ROLL_MAX) roll.firstElementChild?.remove();
     shots++;
     if (hint) hint.hidden = true;
     overlays(progress);
+  };
+
+  /** The visitor's frames as one contact sheet: a strip of film with each frame, its number,
+   *  hour and settings, saved as a PNG. Built from the roll in the DOM. */
+  const saveSheet = () => {
+    const items = Array.from(roll.querySelectorAll('li'));
+    if (!items.length) return;
+    const fw = 480,
+      fh = 320,
+      gap = 28,
+      pad = 56,
+      cols = Math.min(3, items.length),
+      rows = Math.ceil(items.length / cols);
+    const cw = pad * 2 + cols * fw + (cols - 1) * gap;
+    const ch = pad * 2 + 64 + rows * (fh + 64) + (rows - 1) * gap;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const x = c.getContext('2d');
+    if (!x) return;
+    const font = "'Archivo SemiExpanded', sans-serif";
+    x.fillStyle = '#0a120e';
+    x.fillRect(0, 0, cw, ch);
+    x.fillStyle = '#f3efe6';
+    x.font = `500 26px ${font}`;
+    x.textBaseline = 'alphabetic';
+    x.fillText(document.title || 'artikel:', pad, pad + 26);
+    items.forEach((li, i) => {
+      const cv = li.querySelector('canvas');
+      const cap = li.querySelector('figcaption')?.textContent ?? '';
+      const cx = pad + (i % cols) * (fw + gap);
+      const cy = pad + 64 + Math.floor(i / cols) * (fh + 64 + gap);
+      if (cv) x.drawImage(cv, cx, cy, fw, fh);
+      x.strokeStyle = 'rgb(243 239 230 / 0.35)';
+      x.lineWidth = 1;
+      x.strokeRect(cx - 3.5, cy - 3.5, fw + 7, fh + 7);
+      x.fillStyle = '#d08a4c';
+      x.font = `500 15px ${font}`;
+      x.fillText(String(i + 1).padStart(2, '0'), cx, cy + fh + 30);
+      x.fillStyle = 'rgb(243 239 230 / 0.8)';
+      x.fillText(cap.replace(/\n/, '     ').replace(/\s{2}(?=\S)/g, '   '), cx + 40, cy + fh + 30);
+    });
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'artikel-contact-sheet.png';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
   };
 
   // ---- go ----
@@ -341,6 +410,8 @@ export function init(root: HTMLElement): () => void {
   }
   stage.addEventListener('ak:vf-move', onVfMove);
   stage.addEventListener('click', takeShot);
+  saveBtn?.addEventListener('click', saveSheet);
+  if (saveBtn) saveBtn.hidden = false;
   root.addEventListener('click', onChipClick, true);
   root.addEventListener('keydown', onChipKey, true);
   resize();
@@ -398,6 +469,8 @@ export function init(root: HTMLElement): () => void {
     root.classList.remove('is-vf');
     if (hint) hint.hidden = true;
     if (rollLine) rollLine.hidden = true;
+    saveBtn?.removeEventListener('click', saveSheet);
+    if (saveBtn) saveBtn.hidden = true;
     for (const el of [word, rollLine, chips, ...frames.map((f) => f.caption)]) {
       if (!el) continue;
       el.style.opacity = '';

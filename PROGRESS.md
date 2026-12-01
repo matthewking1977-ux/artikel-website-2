@@ -267,3 +267,18 @@ Menu · Close · Previous · Next · Subscribe · Send (VIP) · Copy / Copied ·
 - `image-06-night` is the Kuala Lumpur skyline (docs/09): swap before launch.
 - Initial JS is 54.5 KB gzipped *including* GSAP, ScrollTrigger and Lenis; everything else is lazy.
 - Originals now live in `assets-src/ref` (moved out of `public/`, so they aren't deployed).
+
+## Tweaks before Phase 9 (branch `tweaks`, 2026-12-01)
+
+Matt's ten tweaks from his review of Phases 0–8.
+
+1. **Sound invite.** On desktop it's now a small outlined note in the bottom-left corner. It disappears on the first scroll (40 px). If the visitor is already scrolling, it never appears.
+2. **Lens readout.** On desktop the focal length and aperture are larger (28–44 px), boxed, and labelled "Focal length · aperture" (`copy.story.lensLabel`, [UI]).
+3. **Iris.** The spiral shader is replaced with a nine-blade diaphragm. The aperture sides extend as straight seams (the pinwheel you see inside a real lens). Each blade has its own facet light, an edge highlight and a contact shadow, plus scene light spilling over the blades.
+4. **Hero.** New hero photo: Volodymyr Lymariev (Unsplash ugqI4poLV-g). It's cropped so the amber eye matches the macro iris, with the pupil at 0.55 / 0.32. The previous blue-eyed hero and Matt's option B are kept in `assets-src/ref/alternates/`. Credits are in docs/09.
+5. **Viewfinder.** It's now twice the size (a sixth of the stage, 240 × 160 at 1440), with a larger readout and AF point. Each shot keeps its hour, time and settings. At the end of the day the roll becomes a contact sheet, and the visitor can save it as a PNG ("Save your contact sheet", [UI], needs approval).
+6. **The Voice.** Episodes 1–6 now have their YouTube IDs. They show YouTube's own thumbnails, and the play button works. The YouTube platform link goes to the channel. Titles, guests, dates and durations are still [TBC] (Q8).
+7. **Golden hour print.** The ink is now champagne `#F6E8CC` at 0.92, so it reads on the brass texture.
+8. **Fingerprint text.** There's one print per hour, each carrying only that hour's eight lines (`npm run print-bitmap` writes `<hour>-1200/3200.webp` and `<hour>.svg`). The page loads the current hour's mask and warms its neighbours. The loupe and the phone zoom follow the hour. Weight: about 365 KB per hour on the page, and about 1.4 MB per hour for the loupe, loaded only on use.
+9. **Socials (Q14 answered).** The footer, the About contact block and the exhibition footer now link to YouTube, YouTube Community, Facebook, Instagram and LinkedIn.
+10. **Said of us (Q9 still open).** Four **sample** quotes, written from Marc's public profile. Each is tagged "Sample quote" and credited only to a role, never to a real name or hotel. `sample: true` and `permission: false` in `content/endorsements.json`. They must be replaced with real endorsements before launch.

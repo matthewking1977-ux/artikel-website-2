@@ -37,6 +37,7 @@ export const copy = {
   story: {
     mark: '01 · Story',
     dark: 'Every hotel is seen before it is stayed in.', // [NEW]
+    lensLabel: 'Focal length · aperture', // [UI] names the lens readout
     stops: [
       { focal: '135 mm', aperture: 'f/1.4', focus: 0.15, line: 'Tone of voice. How it sounds up close.' },
       {
@@ -66,6 +67,7 @@ export const copy = {
     roll: "Six frames. That's a morning's work for us.", // [NEW]
     hintDesktop: 'Click to take the shot.', // [NEW]
     hintMobile: 'Tap to take the shot.', // [NEW]
+    save: 'Save your contact sheet', // [UI] saves the frames the visitor took as one picture
     hours: {
       dawn: { time: '06:10', line: 'Before the guests. The *light* we wait for.' },
       morning: { time: '08:40', line: "Shot as it's *lived*, not as it's staged." },
@@ -148,7 +150,11 @@ export const copy = {
     title: 'The Image of Hospitality', // [C-POS]
     body: 'Where the thinking is published: the podcast, The Dubai Hospitality Table and the books.', // [REV]
     listen: 'Listen on', // [NEW] "Listen on YouTube · Spotify · Apple Podcasts"
-    platforms: ['YouTube', 'Spotify', 'Apple Podcasts'],
+    platforms: [
+      { label: 'YouTube', href: 'https://www.youtube.com/@MarcCoxImage' },
+      { label: 'Spotify', href: '#' },
+      { label: 'Apple Podcasts', href: '#' },
+    ],
     table: 'The Dubai Hospitality Table', // [C-POS]
     books: 'The books', // [C-POS]
   },
@@ -167,7 +173,14 @@ export const copy = {
     terms: 'Terms',
     // column heads from docs/04 §10
     cols: { visit: 'Visit', talk: 'Talk', follow: 'Follow', newsletter: 'Newsletter' },
-    follow: ['LinkedIn', 'Instagram'],
+    // Q14 answered by Matt, 2026-12-01
+    follow: [
+      { label: 'YouTube', href: 'https://www.youtube.com/@MarcCoxImage' },
+      { label: 'YouTube Community', href: 'https://www.youtube.com/@MarcCoxImage/community' },
+      { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61555903365870' },
+      { label: 'Instagram', href: 'https://www.instagram.com/marccox.dubai/' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/marc-cox/' },
+    ],
     subscribe: 'Subscribe', // [UI]
   },
 

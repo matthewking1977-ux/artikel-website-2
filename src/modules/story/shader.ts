@@ -120,28 +120,71 @@ vec3 throughGlass(vec2 px) {
   return col * shade + vec3(0.95, 0.93, 0.88) * rim * u_ringShade;
 }
 
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+// A real iris diaphragm: nine flat, matt-black blades. Each blade's inner edge is one side of
+// the aperture, and that edge carries on past the corner as a straight seam where it lies over
+// the next blade (the pinwheel you see looking into a lens). Each blade is tilted a little, so
+// the light from the scene catches every blade differently; exposed edges catch a thin line of
+// light, and each edge casts a soft shadow on the blade beneath.
+const int NB = 9;
+float bladeEdge(vec2 d, int k, float a, float tanH) {
+  float phi = float(k) * 6.2831853 / float(NB) - u_rot;
+  vec2 n = vec2(cos(phi), sin(phi));
+  vec2 t = vec2(-n.y, n.x);
+  float tg = dot(d, t) / (a * tanH);
+  // curved blades: the side bows outward a touch between its corners
+  float bow = 0.012 * a * (1.0 - clamp(tg * tg, 0.0, 3.0));
+  return dot(d, n) - a - bow;
+}
+
 vec3 irisOver(vec2 px, vec3 under) {
   if (u_ap < 0.0) return under;
   vec2 d = px - u_res * 0.5;
-  float r = length(d);
-  float th = atan(d.y, d.x);
-  const float SECTOR = 6.2831853 / 9.0;
-  float ph = mod(th + u_rot, SECTOR) - SECTOR * 0.5;
-  // nine blades: a nonagon whose edges bow slightly, like curved blades
-  float bow = 1.0 + 0.06 * (1.0 - pow(abs(ph) / (SECTOR * 0.5), 2.0));
-  float rEdge = u_ap * cos(SECTOR * 0.5) / cos(ph) * bow;
-  float open = smoothstep(rEdge + u_dpr, rEdge - u_dpr, r);
+  const float H = 3.14159265 / float(NB);
+  float tanH = tan(H);
+  float a = max(u_ap * cos(H), 0.0); // apothem of the aperture
+  float e[NB];
+  float emax = -1e9;
+  for (int k = 0; k < NB; k++) {
+    e[k] = bladeEdge(d, k, a, tanH);
+    emax = max(emax, e[k]);
+  }
+  float open = smoothstep(u_dpr, -u_dpr, emax);
   if (open >= 1.0) return under;
+  // the blade on top: the last of the run of blades that cover this point
+  int top = 0;
+  for (int k = 0; k < NB; k++) {
+    if (e[k] > 0.0 && e[(k + 1) % NB] <= 0.0) top = k;
+  }
+  float own = e[top] / u_dpr;                     // distance inside its own exposed edge
+  float under1 = -e[(top + 1) % NB] / u_dpr;      // distance from the blade lying on it
+  float phi = float(top) * 6.2831853 / float(NB) - u_rot;
   float minRes = min(u_res.x, u_res.y);
-  float psi = th + u_rot - 1.35 * log(1.0 + r / (0.22 * minRes));
-  float f = fract(psi / SECTOR);
-  vec3 blade = mix(vec3(0.030, 0.034, 0.032), vec3(0.085, 0.090, 0.087), f);
-  float seam = smoothstep(0.0, 0.025, f) * smoothstep(1.0, 0.975, f);
-  blade *= mix(0.45, 1.0, seam);
-  float out_ = max(r - rEdge, 0.0) / u_dpr;
-  blade += COPPER * (exp(-out_ / 7.0) * 0.38 + exp(-out_ / 40.0) * 0.06) * step(0.5, u_ap);
-  blade += COPPER * 0.05 * (1.0 - seam);
-  blade = mix(BLACK, blade, u_blade);
+  float r = length(d);
+  // facet light: each blade tilts toward the light differently
+  float facet = 0.5 + 0.5 * cos(phi - 2.2 + u_rot * 0.6);
+  vec3 base = mix(vec3(0.016, 0.018, 0.018), vec3(0.13, 0.125, 0.115), facet * facet * facet);
+  // satin sheen sweeping across each blade, and fine grain
+  vec2 t = vec2(-sin(phi), cos(phi));
+  float along = dot(d, t) / minRes;
+  base *= 0.7 + 0.6 * smoothstep(-0.5, 0.7, along);
+  base += (hash12(floor(px / max(u_dpr, 1.0))) - 0.5) * 0.008;
+  // the blade above casts a soft shadow next to the seam
+  base *= 1.0 - 0.65 * exp(-under1 / 7.0);
+  // the exposed edge catches light; near the opening that light is the scene's own colour
+  float near = exp(-max(r - u_ap, 0.0) / (0.06 * minRes));
+  vec3 lightCol = mix(vec3(0.62, 0.58, 0.52), under * 1.6 + 0.08, near);
+  base += lightCol * exp(-own / 1.1) * (0.06 + 0.24 * facet) * (0.35 + 0.65 * near);
+  // warm light spilling over the blades from the opening
+  base += under * 0.22 * exp(-max(r - u_ap, 0.0) / (0.025 * minRes)) * step(0.5, u_ap);
+  // the lens barrel darkens towards the edges of the frame
+  base *= 1.0 - 0.45 * smoothstep(0.35, 0.95, r / (0.5 * length(u_res)));
+  vec3 blade = mix(BLACK, base, u_blade);
   return mix(blade, under, open);
 }
 

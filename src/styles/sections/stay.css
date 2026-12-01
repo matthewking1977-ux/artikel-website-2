@@ -83,8 +83,8 @@
   position: absolute;
   inset: 0;
   background-color: var(--print-color);
-  -webkit-mask: url('/assets/gen/print/print-1200.webp') center / 100% 100% no-repeat;
-  mask: url('/assets/gen/print/print-1200.webp') center / 100% 100% no-repeat;
+  -webkit-mask: url('/assets/gen/print/dawn-1200.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/gen/print/dawn-1200.webp') center / 100% 100% no-repeat;
   transition: opacity 0.6s var(--ease-inout);
   will-change: opacity;
 }
@@ -108,8 +108,8 @@
   position: absolute;
   inset: 0;
   background-color: currentColor;
-  -webkit-mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
-  mask: url('/assets/gen/print/print-3200.webp') center / 100% 100% no-repeat;
+  -webkit-mask: url('/assets/gen/print/dawn-3200.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/gen/print/dawn-3200.webp') center / 100% 100% no-repeat;
 }
 .loupe-sheet__print .print-svg {
   position: absolute;

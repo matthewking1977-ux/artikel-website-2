@@ -1,4 +1,5 @@
-/* Sound invite: replaces the preloader. A quiet note at the foot of the screen. */
+/* Sound invite: replaces the preloader. A quiet note at the foot of the screen; on desktop a
+   small outlined note in the bottom-left corner, gone on the first scroll. */
 .sound-invite {
   position: fixed;
   z-index: 40;
@@ -67,6 +68,37 @@
 }
 .sound-invite__close:hover {
   color: var(--ak-bone);
+}
+@media (min-width: 1024px) {
+  .sound-invite {
+    left: 32px;
+    right: auto;
+    bottom: 28px;
+    margin: 0;
+    gap: 10px;
+    padding: 4px 4px 4px 16px;
+    background: rgb(10 18 14 / 0.5);
+    border-color: rgb(243 239 230 / 0.16);
+    font-size: var(--t-label);
+    color: var(--ak-stone);
+  }
+  .sound-invite__on {
+    min-height: 32px;
+    padding: 0 12px 0 10px;
+    background: transparent;
+    color: var(--ak-bone);
+    box-shadow: inset 0 0 0 1px rgb(243 239 230 / 0.35);
+  }
+  .sound-invite__on:hover,
+  .sound-invite__on:focus-visible {
+    background: var(--ak-bone);
+    color: var(--ak-night);
+  }
+  .sound-invite__close {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
 }
 @media (max-width: 479px) {
   .sound-invite {

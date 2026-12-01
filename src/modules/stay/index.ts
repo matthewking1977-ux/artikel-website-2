@@ -3,7 +3,8 @@
  *  - Pinned for six hours (70 vh each). As each hour comes up, the texture crossfades over
  *    1.8 s (CSS), the active texture drifts slowly on large desktop screens (Ken Burns, CSS), and
  *    the print crossfades to that hour's colour.
- *  - The print is a pre-baked bitmap (npm run print-bitmap) used as a mask on two flat colour
+ *  - Each hour has its own print, carrying that hour's microtext lines. The print is a
+ *    pre-baked bitmap (npm run print-bitmap) used as a mask on two flat colour
  *    layers. An hour change tints the hidden layer and fades it in on top: opacity only, so
  *    nothing repaints. (The live SVG text, ~20,000 glyphs on curves, took 0.3–0.8 s to repaint.) The shared hour store follows, so the nav clock and the music
  *    move with it. Hour chips scroll to their hour.
@@ -72,13 +73,48 @@ export function init(root: HTMLElement): () => void {
   let front = 0;
   let flipTimer = 0;
   cleanups.push(() => clearTimeout(flipTimer));
-  const tint = (next: string) => {
-    if (next === colour) return;
+  // one print per hour, each carrying that hour's own lines (npm run print-bitmap)
+  const maskUrl = (h: Hour) => `/assets/gen/print/${h}-1200.webp`;
+  const masks = new Map<Hour, Promise<void>>();
+  const loadMask = (h: Hour) => {
+    let p = masks.get(h);
+    if (!p) {
+      const im = new Image();
+      im.src = maskUrl(h);
+      p = im.decode().catch(() => undefined);
+      masks.set(h, p);
+    }
+    return p;
+  };
+  const setMask = (el: HTMLElement, h: Hour) => {
+    const v = `url("${maskUrl(h)}")`;
+    el.style.maskImage = v;
+    el.style.setProperty('-webkit-mask-image', v);
+  };
+  let shown: Hour | null = null;
+  let want = 0;
+  const tint = (next: string, h: Hour) => {
+    if (next === colour && h === shown) return;
     const first = !colour;
+    const ticket = ++want;
+    // neighbours next, so scrolling on finds them ready
+    const i = HOURS.indexOf(h);
+    const warm = () => [HOURS[i + 1], HOURS[i - 1]].forEach((n) => n && void loadMask(n));
+    void loadMask(h).then(() => {
+      if (ticket !== want) return;
+      warm();
+      swap(next, h, first);
+    });
+  };
+  const swap = (next: string, h: Hour, first: boolean) => {
     colour = next;
+    shown = h;
     root.style.setProperty('--print-color', next);
     if (first || tints.length < 2) {
-      tints.forEach((t) => (t.style.backgroundColor = next));
+      tints.forEach((t) => {
+        t.style.backgroundColor = next;
+        setMask(t, h);
+      });
       return;
     }
     // tint the hidden layer while it's invisible, put it on top, fade it in; then hide the old one
@@ -89,6 +125,7 @@ export function init(root: HTMLElement): () => void {
     nu.style.transition = 'none';
     nu.style.opacity = '0';
     nu.style.backgroundColor = next;
+    setMask(nu, h);
     nu.style.zIndex = '2';
     old.style.zIndex = '1';
     old.style.opacity = '1';
@@ -107,7 +144,7 @@ export function init(root: HTMLElement): () => void {
     hourView(root, 'stay', (h, active) => {
       const tex = active.find((p) => p.dataset.akPrintColor);
       if (!tex) return;
-      tint(tex.dataset.akPrintColor!);
+      tint(tex.dataset.akPrintColor!, h);
       root.style.setProperty('--print-opacity', tex.dataset.akPrintOpacity ?? '0.9');
       applyGlow(h);
     }),
@@ -119,9 +156,8 @@ export function init(root: HTMLElement): () => void {
     const img = t?.querySelector('img');
     return t && img ? { src: img.currentSrc || img.src, rect: t.getBoundingClientRect(), img } : null;
   };
-  const HI_RES = '/assets/gen/print/print-3200.webp';
-  const VECTOR = '/assets/gen/print/print.svg';
-  let vectorSvg: Promise<string> | null = null;
+  const hiRes = () => `/assets/gen/print/${shown ?? 'dawn'}-3200.webp`;
+  const vectors = new Map<string, Promise<string>>();
   const printAlpha = () => Number(getComputedStyle(print!).opacity) || 1;
   if (print) {
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -132,7 +168,7 @@ export function init(root: HTMLElement): () => void {
           zoom: 4.5,
           lerp: 0.35,
           backdrop: activeTexture,
-          paint: { src: HI_RES, color: () => colour || '#f3efe6', alpha: printAlpha },
+          paint: { src: hiRes, color: () => colour || '#f3efe6', alpha: printAlpha },
           bgZoom: 1.6,
           keyboard: true,
           className: 'loupe--glass',
@@ -145,11 +181,19 @@ export function init(root: HTMLElement): () => void {
         const big = document.createElement('div');
         big.className = 'loupe-sheet__print';
         big.innerHTML = '<div class="loupe-sheet__bitmap"></div>';
+        const hour = shown ?? 'dawn';
+        const bmp = big.firstElementChild as HTMLElement;
+        bmp.style.maskImage = `url("${hiRes()}")`;
+        bmp.style.setProperty('-webkit-mask-image', `url("${hiRes()}")`);
         // the real text for sharp zooming: the same SVG the bitmaps are baked from
-        vectorSvg ??= fetch(VECTOR)
-          .then((r) => (r.ok ? r.text() : ''))
-          .catch(() => '');
-        void vectorSvg.then((svg) => {
+        let vec = vectors.get(hour);
+        if (!vec) {
+          vec = fetch(`/assets/gen/print/${hour}.svg`)
+            .then((r) => (r.ok ? r.text() : ''))
+            .catch(() => '');
+          vectors.set(hour, vec);
+        }
+        void vec.then((svg) => {
           if (!svg || !big.isConnected) return;
           big.insertAdjacentHTML('beforeend', svg);
           big.classList.add('has-vector');

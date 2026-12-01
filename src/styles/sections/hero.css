@@ -81,7 +81,7 @@
 }
 @media (max-width: 767px) {
   .hero__media img {
-    object-position: 38% 30% !important;
+    object-position: 57% 32% !important;
   }
   .hero__scroll {
     display: none;

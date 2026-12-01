@@ -117,13 +117,20 @@ function epNo(n: number): string {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** YouTube's own thumbnail for the episode (loaded from YouTube, lazily), or a tone placeholder
+ *  while the video ID is [TBC]. hqdefault is letterboxed 4:3, so it is cropped to 16:9. */
+function ytThumb(id: string, size: 'hqdefault' | 'maxresdefault', label: string): string {
+  if (isTbc(id)) return tone(label, { ratio: '16/9', tone: 2 });
+  return `<div class="yt-thumb"><img src="https://i.ytimg.com/vi/${esc(id)}/${size}.jpg" alt="" width="480" height="270" loading="lazy" decoding="async" data-ak-thumb></div>`;
+}
+
 /** One rail card. Its data attributes are what the voice-rail module copies into the player. */
 function episodeCard(e: Episode, current: boolean): string {
   return `<li class="ep-card">
 <a class="ep-card__link" href="#ep-${pad(e.number)}" id="ep-${pad(e.number)}" data-ak-episode${current ? ' aria-current="true"' : ''}
  data-ak-ep-no="${esc(epNo(e.number))}" data-ak-ep-guest="${esc(e.guest)}" data-ak-ep-role="${esc(e['guest-role'])}"
  data-ak-ep-date="${esc(e.published)}" data-ak-ep-duration="${esc(e.duration)}" data-ak-ep-youtube="${esc(e['youtube-id'])}">
-${tone('episode thumbnail', { ratio: '16/9', tone: 2 })}
+${ytThumb(e['youtube-id'], 'hqdefault', 'episode thumbnail')}
 <p class="label ep-card__no tnum">${epNo(e.number)}</p>
 <h3 class="ep-card__title">${cms(e.name)}</h3>
 <p class="ep-card__meta">${cms(e.guest)} · ${cms(e.duration)}</p>
@@ -136,7 +143,10 @@ export function voiceSection(): string {
   if (!items.length) return '';
   const featured = items.find((e) => e.featured) ?? items[0];
   const platforms = copy.voice.platforms
-    .map((p) => `<li><a class="link" href="#" target="_blank" rel="noopener">${esc(p)}${external()}</a></li>`)
+    .map(
+      (p) =>
+        `<li><a class="link" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.label)}${external()}</a></li>`,
+    )
     .join('');
   const yt = featured['youtube-id'];
   return `<section class="voice section" id="voice" data-ak-module="voice-rail" data-theme="bone" aria-labelledby="voice-title">
@@ -148,7 +158,7 @@ export function voiceSection(): string {
 </header>
 <div class="voice__featured" aria-live="polite">
 <div class="voice__player" data-ak-player>
-${tone('featured episode (Q8)', { ratio: '16/9', tone: 2 })}
+${ytThumb(featured['youtube-id'], 'maxresdefault', 'featured episode (Q8)')}
 <button type="button" class="play" data-ak-play aria-label="Play ${esc(epNo(featured.number))}"${isTbc(yt) ? ' disabled' : ''}><span class="play__icon" aria-hidden="true"></span></button>
 </div>
 <div class="voice__meta">
@@ -190,7 +200,9 @@ ${items
       /\[TBC[^\]]*\]/,
       (m) => `<span class="tbc">${m}</span>`,
     )}</p></blockquote>
-<figcaption class="label said__who">${cms(e.name)} · ${cms(e.role)}, ${cms(e.organisation)}</figcaption>
+<figcaption class="label said__who">${
+      e.sample ? `<span class="said__sample">Sample quote</span> ` : ''
+    }${e.name ? `${cms(e.name)} · ` : ''}${cms(e.role)}, ${cms(e.organisation)}</figcaption>
 </figure>`,
   )
   .join('')}
@@ -200,7 +212,7 @@ ${items
 <span class="said__progress" aria-hidden="true"><span data-ak-progress></span></span>
 <button type="button" class="link" data-ak-next>Next</button>
 </div>
-${SHOW_PLACEHOLDERS ? `<p class="said__note">${tbc('endorsements of Marc with permission, Q9. Hidden until permission = true')}</p>` : ''}
+${SHOW_PLACEHOLDERS ? `<p class="said__note">${tbc('sample quotes only. Replace with real endorsements of Marc, with names and permission, Q9. Hidden until permission = true')}</p>` : ''}
 </div>
 </section>`;
 }

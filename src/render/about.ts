@@ -126,7 +126,7 @@ function contact(): string {
 <ul class="contact-sec__details">
 <li><a class="link" href="${f.phoneHref}">${esc(f.phone)}</a></li>
 <li><address>Level 41, Emirates Towers, Sheikh Zayed Road, Dubai</address></li>
-<li>${f.follow.map((s) => `<a class="link" href="#" target="_blank" rel="noopener">${esc(s)}${external()}</a>`).join(' · ')} ${tbc('Q14')}</li>
+<li class="contact-sec__social">${f.follow.map((s) => `<a class="link" href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.label)}${external()}</a>`).join(' · ')}</li>
 </ul>
 </div>
 ${regCard('contact')}
